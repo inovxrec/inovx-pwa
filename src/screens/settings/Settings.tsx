@@ -269,15 +269,14 @@ export function Settings() {
           </div>
 
           {/*
-            All three channels deliver now. The remaining caveat is real and
-            specific — the digest is a scheduled job, so email is never instant
-            — and saying so is what stops someone reporting a bug because a
-            comment did not reach their inbox within the minute.
+            Email is sent the moment a task is assigned (deliver_email). The
+            daily digest that would carry the other events is not scheduled, so
+            this says so rather than promising a summary that never arrives.
           */}
           <p className="body-sm settings__note">
             Everything starts switched on. In-app is instant, push reaches any
-            device you turn it on for below, and email arrives as one daily
-            summary rather than a message per event.
+            device you turn it on for below. Email is sent the moment a task is
+            assigned to you; other events are not emailed yet.
           </p>
           {isDesktop ? (
             <table className="settings__matrix">
