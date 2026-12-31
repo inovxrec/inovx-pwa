@@ -19,7 +19,7 @@ export interface LeaderboardProps {
 }
 
 /**
- * The club leaderboard, always with every member on it. Super admins see the points and finished tasks behind
+ * The club leaderboard, with every member on it and the core team left off. Super admins see the points and finished tasks behind
  * each place and change points from here; everyone else sees places only, and
  * the server sends them nothing more.
  */
