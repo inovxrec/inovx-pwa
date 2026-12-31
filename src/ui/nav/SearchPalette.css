@@ -1,0 +1,43 @@
+/* The header search. Sits in the shared Modal, so it is a sheet on phones. */
+
+.palette__none { color: var(--on-paper-mute); padding: var(--s-4) 0 var(--s-2); }
+
+.palette__results {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin-top: var(--s-3);
+  max-height: 56vh;
+  overflow-y: auto;
+}
+
+.palette__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  text-align: left;
+}
+
+.palette__row--active { background: var(--paper-lo); }
+
+.palette__kind {
+  flex: none;
+  width: 58px;
+  color: var(--on-paper-faint);
+  text-transform: uppercase;
+}
+
+.palette__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.palette__primary {
+  color: var(--on-paper);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette__secondary { color: var(--on-paper-mute); }

@@ -130,7 +130,7 @@ export function TaskCard({
         <Tag channel={task.domain}>{DOMAIN_LABELS[task.domain]}</Tag>
         {task.committee && <span className="task-card__crumb micro">{task.committee}</span>}
         {task.source && <span className="task-card__crumb micro">{task.source.kind}</span>}
-        <span className="task-card__number micro">{task.number}</span>
+        <span className="task-card__number micro tnum">{task.number}</span>
         {overflow}
       </div>
 
@@ -152,7 +152,7 @@ export function TaskCard({
           <AvatarStack
             className="task-card__people"
             people={task.assignees.map((p) => ({
-              name: p.name, initials: p.initials, channel: p.domain,
+              name: p.name, initials: p.initials, channel: p.domain, src: p.avatar,
             }))}
           />
         ) : (

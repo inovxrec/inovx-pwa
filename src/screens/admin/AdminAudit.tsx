@@ -73,6 +73,7 @@ export function AdminAudit() {
               size={24}
               name={row.actor.name}
               initials={row.actor.initials}
+              src={row.actor.avatar}
               channel={row.actor.domain}
             />
             {row.actor.name}

@@ -13,6 +13,7 @@ import type { Member } from '../lib/club';
 import type { Domain, Person } from '../lib/tasks';
 import type { Committee } from './committeeStore';
 import { useAuth } from './authStore';
+import { onRefresh } from '../lib/refresh';
 
 /**
  * Everything about the club that is not a task: the active tenure, its domains,
@@ -170,6 +171,8 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   // Re-runs when someone signs in or out, not only on mount.
   useEffect(() => {
     void load();
+    // Pull-to-refresh asks every mounted store to reload (lib/refresh.ts).
+    return onRefresh(load);
   }, [load]);
 
   const value = useMemo(

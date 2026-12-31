@@ -12,6 +12,7 @@ import { Card } from '../../ui/patterns';
 import { MonthGrid } from './MonthGrid';
 import { Agenda } from './Agenda';
 import './Calendar.css';
+import { useClubEvents } from '../../hooks/useClubEvents';
 
 const LAYERS: CalendarLayer[] = ['deadlines', 'occasions', 'meetings', 'events'];
 
@@ -31,7 +32,11 @@ export function Calendar() {
 
   const [layers, setLayers] = useState<CalendarLayer[]>(LAYERS);
 
-  const events = useMemo(() => calendarEvents(tasks, members, meetings), [tasks, members, meetings]);
+  const { events: clubEvents } = useClubEvents();
+  const events = useMemo(
+    () => calendarEvents(tasks, members, meetings, clubEvents),
+    [tasks, members, meetings, clubEvents],
+  );
   const visible = useMemo(
     () => events.filter((event) => layers.includes(event.layer)),
     [events, layers],

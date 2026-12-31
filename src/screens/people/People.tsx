@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { useTasks } from '../../store/taskStore';
 import { useIsDesktop } from '../../hooks/useBreakpoint';
@@ -13,6 +14,7 @@ import { StatePill } from '../../ui/primitives/StatePill';
 import { Card, EmptyState, SearchBar, TabPanel, Tabs } from '../../ui/patterns';
 import { StickerCalendar } from '../../ui/stickers';
 import { SkeletonTaskCard } from '../../ui/primitives/Skeleton';
+import { Leaderboard } from './Leaderboard';
 import './People.css';
 
 /**
@@ -27,8 +29,13 @@ export function People() {
   const can = usePermissionCheck();
   const openTask = useOpenTask();
 
-  const [tab, setTab] = useState<'members' | 'birthdays'>('members');
-  const [query, setQuery] = useState('');
+  // Arriving from search with a name already chosen, or from the leaderboard mail.
+  const [params] = useSearchParams();
+  const seesBoard = can('leaderboard.view');
+  const [tab, setTab] = useState<'members' | 'leaderboard' | 'birthdays'>(
+    () => (seesBoard && params.get('tab') === 'leaderboard' ? 'leaderboard' : 'members'),
+  );
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [domain, setDomain] = useState<Domain | 'all'>('all');
 
   /** §9.10 — the club's domains, plus an "all" resting state. */
@@ -59,12 +66,17 @@ export function People() {
         onChange={setTab}
         items={[
           { id: 'members', label: 'Members', count: roster.length },
+          ...(seesBoard ? [{ id: 'leaderboard' as const, label: 'Leaderboard' }] : []),
           { id: 'birthdays', label: 'Birthdays', count: birthdays.length },
         ]}
         className="people__tabs"
       />
 
-      {tab === 'members' ? (
+      {tab === 'leaderboard' ? (
+        <TabPanel id="leaderboard" className="people__panel">
+          <Leaderboard />
+        </TabPanel>
+      ) : tab === 'members' ? (
         <TabPanel id="members" className="people__panel">
           <div className="people__controls">
             <SearchBar
@@ -117,6 +129,7 @@ export function People() {
                         size={44}
                         name={member.name}
                         initials={member.initials}
+                        src={member.avatar}
                         channel={member.domain}
                       />
                       <div className="people__card-id">
@@ -150,6 +163,7 @@ export function People() {
                       size={32}
                       name={member.name}
                       initials={member.initials}
+                      src={member.avatar}
                       channel={member.domain}
                     />
                     <span className="people__row-body">
@@ -198,6 +212,7 @@ export function People() {
                         size={32}
                         name={entry.member.name}
                         initials={entry.member.initials}
+                        src={entry.member.avatar}
                         channel={entry.member.domain}
                       />
 

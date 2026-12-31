@@ -100,7 +100,7 @@
 }
 
 .settings__push-error {
-  color: var(--st-blocked);
+  color: var(--st-blocked-text);
   font-weight: 600;
   padding-top: var(--s-2);
 }

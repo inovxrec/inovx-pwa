@@ -4,6 +4,7 @@ import { describeError } from '../lib/supabase';
 import { fetchMeetings } from '../lib/db/queries';
 import { DOMAIN_LABELS, type Domain } from '../lib/tasks';
 import type { Meeting } from '../lib/club';
+import { onRefresh } from '../lib/refresh';
 
 export interface MeetingsState {
   meetings: Meeting[];
@@ -20,7 +21,7 @@ export interface MeetingsState {
  * query does not need a second round trip to spell "Design" out.
  */
 export function useMeetings(): MeetingsState {
-  const { tenureId, domains, committees } = useClub();
+  const { tenureId, domains, committees, people } = useClub();
 
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +30,7 @@ export function useMeetings(): MeetingsState {
   const contextName = useMemo(() => {
     const byId = new Map<string, string>();
     for (const domain of domains) byId.set(domain.id, DOMAIN_LABELS[domain.slug as Domain] ?? domain.name);
-    for (const committee of committees) byId.set(committee.id, committee.name);
+    for (const committee of committees) byId.set(committee.rowId, committee.name);
 
     return (type: string | null, id: string | null) => {
       if (!type || type === 'all') return 'Whole club';
@@ -42,17 +43,19 @@ export function useMeetings(): MeetingsState {
 
     setLoading(true);
     try {
-      setMeetings(await fetchMeetings(tenureId, contextName));
+      setMeetings(await fetchMeetings(tenureId, contextName, people));
       setError('');
     } catch (caught) {
       setError(describeError(caught));
     } finally {
       setLoading(false);
     }
-  }, [tenureId, contextName]);
+  }, [tenureId, contextName, people]);
 
   useEffect(() => {
     void load();
+    // Pull-to-refresh asks every mounted store to reload (lib/refresh.ts).
+    return onRefresh(load);
   }, [load]);
 
   return { meetings, loading, error, reload: load };

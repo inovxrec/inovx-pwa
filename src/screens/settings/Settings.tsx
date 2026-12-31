@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/authStore';
 import { useIsDesktop } from '../../hooks/useBreakpoint';
@@ -7,13 +7,15 @@ import { useClub, useMe } from '../../store/ClubProvider';
 import { usePush } from '../../hooks/usePush';
 import { describeError } from '../../lib/supabase';
 import {
-  fetchNotificationPrefs, saveNotificationPrefs, saveOwnName,
+  fetchNotificationPrefs, removeOwnPhoto, saveNotificationPrefs, saveOwnName, uploadOwnPhoto,
 } from '../../lib/db/queries';
 import { Avatar } from '../../ui/primitives/Avatar';
 import { Button } from '../../ui/primitives/Button';
 import { Input } from '../../ui/primitives/Input';
 import { Switch } from '../../ui/primitives/Switch';
 import { Accordion, Card, InstallCard, Modal } from '../../ui/patterns';
+import { festiveSwitchedOff, seasonOn, setFestiveSwitch, today } from '../../seasonal/season';
+import { seasonChanged, useSeason } from '../../seasonal/useSeason';
 import './Settings.css';
 
 /** The rows of §9.14's notification matrix. */
@@ -23,6 +25,13 @@ const EVENTS = [
   { id: 'review', label: 'My work is approved or sent back' },
   { id: 'comment', label: 'Someone comments or mentions me' },
   { id: 'meeting', label: 'A meeting is scheduled' },
+  /*
+    Admins, super admins and domain leads: a meeting is over and nobody has
+    taken its attendance yet.
+  */
+  { id: 'attendance', label: 'A meeting needs its attendance taken' },
+  /* Faculty coordinators: who attended a meeting, once it has been marked. */
+  { id: 'attendance_report', label: 'Who attended a meeting' },
   { id: 'unclaimed', label: 'Work on my board that nobody has picked up' },
   /*
     Only the domain that owns an occasion's output is ever sent these — Design,
@@ -79,7 +88,7 @@ export function Settings() {
   const [savingProfile, setSavingProfile] = useState(false);
   const push = usePush(session?.userId);
 
-  const { members, tenureId, reload } = useClub();
+  const { members, tenureId, reload, domains } = useClub();
   const me = useMe();
   const member = members.find((m) => m.id === me?.id);
 
@@ -96,6 +105,17 @@ export function Settings() {
   */
   const visibleEvents = EVENTS.filter((event) => {
     if (event.id === 'oversight') return session?.role === 'super-admin';
+    if (event.id === 'attendance') {
+      return (
+        session?.role === 'admin' ||
+        session?.role === 'super-admin' ||
+        domains.some((domain) => domain.lead_user_id === session?.userId)
+      );
+    }
+    if (event.id === 'attendance_report') return member?.viewerKind === 'faculty_coordinator';
+    // Faculty are read-only. The one working event that can still reach them is
+    // a meeting they were hand-picked for.
+    if (session?.role === 'faculty') return event.id === 'meeting';
     if (event.id === 'birthday') {
       return member?.domain === 'design' || session?.role === 'super-admin';
     }
@@ -163,6 +183,45 @@ export function Settings() {
     }
   }
 
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  /*
+    Shrunk in the browser before it goes anywhere: a phone photo is several
+    megabytes and is only ever drawn at 44px. Square-cropped from the centre,
+    because every avatar in the app is a square.
+  */
+  async function changePhoto(file: File) {
+    if (!session?.userId) return;
+    if (!file.type.startsWith('image/')) {
+      toast.show('That is not an image.', { tone: 'error' });
+      return;
+    }
+
+    setUploadingPhoto(true);
+    try {
+      const square = await squareImage(file, 320);
+      await uploadOwnPhoto(session.userId, square);
+      await reload();
+      toast.show('Photo updated.', { tone: 'success' });
+    } catch (caught) {
+      toast.show(describeError(caught), { tone: 'error' });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
+
+  async function clearPhoto() {
+    if (!session?.userId) return;
+    try {
+      await removeOwnPhoto(session.userId);
+      await reload();
+      toast.show('Photo removed.');
+    } catch (caught) {
+      toast.show(describeError(caught), { tone: 'error' });
+    }
+  }
+
   return (
     <div className="settings">
       <Card className="settings__card">
@@ -173,10 +232,32 @@ export function Settings() {
               name={session?.name}
               initials={session?.initials}
               channel={me?.domain}
+              src={me?.avatar}
             />
-            <Button variant="outline" size="sm" onClick={() => toast.show('Photo upload is coming.')}>
-              Change photo
+            <input
+              ref={photoInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void changePhoto(file);
+                event.target.value = '';
+              }}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              loading={uploadingPhoto}
+              onClick={() => photoInput.current?.click()}
+            >
+              {me?.avatar ? 'Change photo' : 'Add a photo'}
             </Button>
+            {me?.avatar && (
+              <Button variant="ghost" size="sm" onClick={() => void clearPhoto()}>
+                Remove
+              </Button>
+            )}
           </div>
 
           <div className="settings__fields">
@@ -329,6 +410,8 @@ export function Settings() {
           )}
         </Accordion>
 
+        <FestiveSetting />
+
         <Accordion title="Install the app">
           <InstallCard tone="mint" />
         </Accordion>
@@ -389,5 +472,63 @@ export function Settings() {
         </p>
       </Modal>
     </div>
+  );
+}
+
+/** Centre-crops an image to a square and re-encodes it as a JPEG of `size` pixels. */
+async function squareImage(file: File, size: number): Promise<File> {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('This browser cannot resize images.');
+  context.drawImage(
+    bitmap,
+    (bitmap.width - side) / 2,
+    (bitmap.height - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    size,
+    size,
+  );
+  bitmap.close();
+
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+  if (!blob) throw new Error('Could not prepare that image.');
+  return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
+}
+
+/**
+ * The festival is on by default and off with one switch, per device. Shown only
+ * while a season is running — out of season there is nothing to switch.
+ */
+function FestiveSetting() {
+  const { level } = useSeason();
+  const running = seasonOn(today()) !== null;
+  if (!running) return null;
+
+  return (
+    <Accordion title="Festive look">
+      <div className="settings__fields">
+        <Switch
+          label="Festive effects: seasonal artwork and fireworks"
+          checked={!festiveSwitchedOff()}
+          onChange={(event) => {
+            setFestiveSwitch(event.target.checked);
+            seasonChanged();
+          }}
+        />
+        {level === 'still' && (
+          <p className="body-sm">
+            Your device asks for reduced motion, so the festival shows its colours and
+            nothing moves.
+          </p>
+        )}
+      </div>
+    </Accordion>
   );
 }

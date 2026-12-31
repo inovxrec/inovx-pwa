@@ -18,6 +18,7 @@ import { Pin } from '../../ui/signature/Pin';
 import { Tape } from '../../ui/signature/Tape';
 import { StickerCoffee } from '../../ui/stickers';
 import { StateSheet } from './StateSheet';
+import { SeasonHero } from '../../seasonal/SeasonHero';
 import './MyDay.css';
 
 /** How many of the next-7-days rows show before "See all" (§9.4). */
@@ -158,6 +159,8 @@ export function MyDay({ loading = false }: MyDayProps) {
         </p>
       </header>
 
+      <SeasonHero />
+
       {loading ? (
         <div className="myday__stack">
           <SkeletonTaskCard />
@@ -268,6 +271,7 @@ export function MyDay({ loading = false }: MyDayProps) {
                       size={32}
                       name={member.name}
                       initials={member.initials}
+                      src={member.avatar}
                       channel={member.domain}
                     />
                     <span className="body-sm">{member.name}</span>

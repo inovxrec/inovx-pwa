@@ -143,12 +143,14 @@ export function NewTask({ open, onClose, onCreated, preset }: NewTaskProps) {
       : undefined;
 
     // A committee's work still lives on a domain board — its first domain, so
-    // it turns up somewhere rather than on a board that does not exist.
+    // it turns up somewhere rather than on a board that does not exist. A
+    // committee with nobody on it yet spans no domain, so it falls back to the
+    // raiser's own rather than to undefined.
     const domain: Domain =
       target === 'me'
         ? (me?.domain ?? 'core')
         : committee
-          ? committee.domains[0]
+          ? (committee.domains[0] ?? me?.domain ?? 'core')
           : (target as Domain);
 
     const board = boards.find((b) => b.domain === domain);

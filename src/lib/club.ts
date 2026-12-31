@@ -1,4 +1,4 @@
-import { daysUntil, dueInfo, startOfToday, type Person, type Task, givenName} from './tasks';
+import { daysUntil, dueInfo, startOfToday, type Domain, type Person, type Task, givenName} from './tasks';
 import type { Role } from '../store/authStore';
 
 /*
@@ -20,6 +20,8 @@ export interface Member extends Person {
    */
   role?: Role;
   committees: string[];
+  /** Whether the account can sign in. Only the Members admin screen loads anyone not active. */
+  status?: 'active' | 'inactive' | 'suspended';
   /** Day and month only; the year is nobody's business. */
   birthday: string;
   /**
@@ -120,7 +122,10 @@ export interface Meeting {
   title: string;
   /** "Core team", "Techfest committee" — the context the list groups by. */
   context: string;
+  /** The day it is on, in IST, as YYYY-MM-DD. */
   date: string;
+  /** When it starts, as an ISO timestamp — what decides whether attendance is open. */
+  startsAt: string;
   /** Where it happens — a room, a building. Either or both of these may be set. */
   location?: string;
   /** A join link. Kept apart from `location` so a hybrid meeting can say both. */
@@ -128,8 +133,16 @@ export interface Meeting {
   published: boolean;
   invited: Person[];
   attendance: Record<string, Attendance>;
+  /** When a super admin locked the attendance and sent faculty the report. */
+  finalisedAt?: string;
   minutes: string;
   actions: ActionItem[];
+  /** Who it is pointed at, as stored — what the edit dialog starts from. */
+  contextType: 'all' | 'domain' | 'committee';
+  contextId: string | null;
+  /** Hand-picked guests, if it has any; otherwise it follows its context. */
+  guestIds: string[];
+  createdBy: string | null;
 }
 
 /* ----------------------------------------------------------- notifications */
@@ -155,6 +168,23 @@ export interface AppNotification {
   read: boolean;
   /** Where tapping the row goes (§9.13). */
   to?: string;
+}
+
+/* ------------------------------------------------------------ club events */
+
+/** A club event — a fest, a workshop — shown on every board and the calendar. */
+export interface ClubEvent {
+  id: string;
+  title: string;
+  /** ISO timestamp. */
+  startsAt: string;
+  /** The IST day, YYYY-MM-DD, for the calendar grid. */
+  date: string;
+  location?: string;
+  description?: string;
+  /** The domain running it; absent for the whole club. */
+  domain?: Domain;
+  createdBy?: string;
 }
 
 /* --------------------------------------------------------------- calendar */
@@ -188,15 +218,25 @@ export const LAYER_LABELS: Record<CalendarLayer, string> = {
  * so the calendar can never show a date the board disagrees with. Meetings are
  * passed in because they are their own fetch.
  *
- * There is no `events` layer yet: the schema has no table for club events, so
- * nothing is invented for it — the layer simply has nothing in it.
+ * Club events (`club_events`, since 20261007000000) fill the `events` layer.
  */
 export function calendarEvents(
   tasks: Task[],
   members: Member[],
   meetings: Meeting[],
+  clubEvents: ClubEvent[] = [],
 ): CalendarEvent[] {
   const events: CalendarEvent[] = [];
+
+  for (const event of clubEvents) {
+    events.push({
+      id: `ev-${event.id}`,
+      layer: 'events',
+      date: event.date,
+      label: event.title,
+      to: '/board/all',
+    });
+  }
 
   for (const task of tasks) {
     if (!task.due || task.state === 'cancelled') continue;

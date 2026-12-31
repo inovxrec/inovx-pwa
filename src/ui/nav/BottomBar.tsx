@@ -2,6 +2,8 @@ import { NavLink } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import type { NavItem } from '../../lib/navConfig';
 import { IconMore } from '../icons';
+import { useSeason } from '../../seasonal/useSeason';
+import { seasonalAlertsIcon } from '../../seasonal/diwali/BoardBits';
 import './BottomBar.css';
 
 export interface BottomBarProps {
@@ -20,10 +22,12 @@ export interface BottomBarProps {
  * never missing a capability a desktop user has (§8).
  */
 export function BottomBar({ tabs, counts = {}, onMore, moreOpen, moreActive }: BottomBarProps) {
+  // Alerts arrive in a season's own box — sweets for Diwali, a present for Christmas.
+  const { season } = useSeason();
   return (
     <nav className="bottombar" aria-label="Main">
       {tabs.slice(0, 4).map((item) => {
-        const Icon = item.icon;
+        const Icon = (item.id === 'notifications' && seasonalAlertsIcon(season)) || item.icon;
         const count = counts[item.id];
 
         return (

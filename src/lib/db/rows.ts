@@ -123,7 +123,18 @@ export interface MeetingRow {
   context_type: 'domain' | 'committee' | 'all' | null;
   context_id: Uuid | null;
   created_by: Uuid | null;
+  attendance_finalised_at?: string | null;
   attendance?: AttendanceRow[];
+  /** The hand-picked guest list, empty when the meeting follows its context. */
+  meeting_invitees?: Array<{ user_id: Uuid }>;
+  meeting_action_items?: Array<{
+    id: Uuid;
+    text: string;
+    owner_id: Uuid | null;
+    task_id: Uuid | null;
+    created_at: string;
+    tasks: { task_number: string | null } | null;
+  }>;
 }
 
 export interface AttendanceRow {

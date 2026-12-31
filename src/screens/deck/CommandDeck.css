@@ -86,7 +86,7 @@
 /* Past three days the chip turns blocked — and still says how long (§9.5.3). */
 .deck__waiting--stale {
   background: var(--flame-soft);
-  color: var(--st-blocked);
+  color: var(--st-blocked-text);
   font-weight: 700;
 }
 

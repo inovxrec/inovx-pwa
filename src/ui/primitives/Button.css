@@ -136,7 +136,7 @@
 /* Always opens a confirm — never fires straight off the click. */
 .btn--danger {
   background: transparent;
-  color: var(--st-blocked);
+  color: var(--st-blocked-text);
   border: var(--b-bold) solid var(--st-blocked);
 }
 .btn--danger:not(:disabled):hover  { background: var(--flame-soft); }
@@ -191,4 +191,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .btn--struck .brush { animation: none; }
+}
+
+/*
+  A full-width brush. The stroke is a 420×72 swatch stretched to fit, so at the
+  standard button height a 370px-wide button squashed it into a lozenge with a
+  13px label floating in it — it read as a smudge, not a brush. Giving it the
+  height its own proportions ask for keeps it paint, and the label can carry.
+*/
+.btn--brush.btn--full,
+.btn--brush-ink.btn--full {
+  min-height: 60px;
+  font-size: 18px;
+  letter-spacing: 0.06em;
 }

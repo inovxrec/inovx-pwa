@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn';
 import { useAuth } from '../../store/authStore';
 import { describeError } from '../../lib/supabase';
 import { fetchNotifications, markNotificationsRead } from '../../lib/db/queries';
+import { onRefresh } from '../../lib/refresh';
 import { type AppNotification } from '../../lib/club';
 import { relativeTime } from '../../lib/tasks';
 import { Avatar } from '../../ui/primitives/Avatar';
@@ -32,6 +33,10 @@ export function Notifications() {
 
   const userId = session?.userId;
 
+  // Bumped by pull-to-refresh, which re-runs the fetch below.
+  const [tick, setTick] = useState(0);
+  useEffect(() => onRefresh(() => setTick((value) => value + 1)), []);
+
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
@@ -45,7 +50,7 @@ export function Notifications() {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, tick]);
 
   const { today, earlier } = useMemo(() => {
     const cutoff = mountedAt - TODAY_HOURS * 3_600_000;
@@ -123,6 +128,7 @@ export function Notifications() {
                       size={32}
                       name={item.actor.name}
                       initials={item.actor.initials}
+                      src={item.actor.avatar}
                       channel={item.actor.domain}
                     />
                   ) : (

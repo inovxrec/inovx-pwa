@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { daysUntil, type Task, type TaskState } from '../../lib/tasks';
 import { Button } from '../../ui/primitives/Button';
 import { BoardColumn, TaskCard } from '../../ui/patterns';
+import { LampShelf } from '../../seasonal/diwali/BoardBits';
+import { finishedThisWeek } from '../../seasonal/lamps';
 
 export interface BoardKanbanProps {
   /** Per-card actions, when the reader has any. Absent for everyone else (§12). */
@@ -56,6 +58,7 @@ export function BoardKanban({
             state={state}
             count={all.length}
             dragActive={Boolean(dragging)}
+            ornament={state === 'done' ? <LampShelf count={finishedThisWeek(all).length} /> : undefined}
             onDrop={(next) => {
               if (dragging) onMove(dragging, next);
               setDragging(null);

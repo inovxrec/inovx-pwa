@@ -38,7 +38,7 @@
 .select__trigger:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .select--error .select__trigger {
-  border-color: var(--st-blocked);
+  border-color: var(--st-blocked-text);
   border-width: var(--b-bold);
 }
 
@@ -66,7 +66,7 @@
 }
 .select__chevron--open { transform: rotate(180deg); }
 
-.select__error { color: var(--st-blocked); }
+.select__error { color: var(--st-blocked-text); }
 .select__hint  { color: var(--on-paper-mute); }
 .select--on-ink .select__hint { color: var(--on-ink-mute); }
 

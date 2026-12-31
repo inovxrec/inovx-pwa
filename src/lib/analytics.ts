@@ -1,4 +1,5 @@
 import { DOMAIN_LABELS, daysUntil, dueInfo, type Domain, type Person, type Task } from './tasks';
+import type { Meeting } from './club';
 
 /*
   What the three deck screens read (§9.5, §9.6, §9.12).
@@ -98,36 +99,6 @@ export function workload(tasks: Task[], people: Person[]): WorkloadRow[] {
   return [...rows.values()].sort((a, b) => b.open - a.open);
 }
 
-export interface LeaderboardRow {
-  person: Person;
-  completed: number;
-}
-
-/**
- * §9.12's leaderboard — finished tasks per person, highest first.
- *
- * Counted from the same task list the board draws, so it is a standing total
- * rather than a period one: without a completion date on a task there is no
- * way to say "this month", and a total that quietly meant something else would
- * be worse than one that says what it is.
- */
-export function leaderboard(tasks: Task[], people: Person[]): LeaderboardRow[] {
-  const rows = new Map<string, LeaderboardRow>();
-  for (const person of people) rows.set(person.id, { person, completed: 0 });
-
-  for (const task of tasks) {
-    if (task.state !== 'done') continue;
-    for (const person of task.assignees) {
-      const row = rows.get(person.id);
-      if (row) row.completed += 1;
-    }
-  }
-
-  return [...rows.values()]
-    .filter((row) => row.completed > 0)
-    .sort((a, b) => b.completed - a.completed);
-}
-
 /* ------------------------------------------------ §9.5.4 attention list */
 
 export type AttentionKind = 'blocked' | 'unassigned';
@@ -216,4 +187,91 @@ export function oversightSummary(tasks: Task[], domains: Domain[]): string {
   }
 
   return sentences.join(' ');
+}
+
+/* ------------------------------------------------------------- attendance */
+
+export interface AttendanceRow {
+  person: Person;
+  /** Meetings they were on whose attendance has been taken. */
+  counted: number;
+  attended: number;
+  /** 0–100. */
+  rate: number;
+  /** How many of their most recent counted meetings in a row they missed. */
+  missedInARow: number;
+}
+
+export interface AttendanceSummary {
+  /** Meetings with attendance taken (draft or final). */
+  meetings: number;
+  finalised: number;
+  /** Club-wide, 0–100. */
+  rate: number;
+  people: AttendanceRow[];
+  byDomain: Array<{ domain: Domain; label: string; rate: number; counted: number }>;
+}
+
+/**
+ * Attendance, from meetings whose attendance has actually been taken. A meeting
+ * nobody marked counts for nobody — it is not an absence, it is a gap in the
+ * record, and counting it either way would be inventing a figure.
+ *
+ * Excused counts as neither attended nor missed: it leaves the denominator.
+ */
+export function attendanceSummary(meetings: Meeting[], labels: Record<Domain, string>): AttendanceSummary {
+  const taken = meetings
+    .filter((meeting) => Object.keys(meeting.attendance).length > 0)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+
+  const byPerson = new Map<string, { person: Person; history: Array<'present' | 'absent'> }>();
+
+  for (const meeting of taken) {
+    for (const person of meeting.invited) {
+      const mark = meeting.attendance[person.id];
+      if (mark !== 'present' && mark !== 'absent') continue;
+      const entry = byPerson.get(person.id) ?? { person, history: [] };
+      entry.history.push(mark);
+      byPerson.set(person.id, entry);
+    }
+  }
+
+  const people: AttendanceRow[] = [...byPerson.values()].map(({ person, history }) => {
+    const attended = history.filter((mark) => mark === 'present').length;
+    let missedInARow = 0;
+    for (let i = history.length - 1; i >= 0 && history[i] === 'absent'; i -= 1) missedInARow += 1;
+    return {
+      person,
+      counted: history.length,
+      attended,
+      rate: history.length ? Math.round((attended / history.length) * 100) : 0,
+      missedInARow,
+    };
+  });
+
+  const totals = people.reduce(
+    (sum, row) => ({ counted: sum.counted + row.counted, attended: sum.attended + row.attended }),
+    { counted: 0, attended: 0 },
+  );
+
+  const domainTotals = new Map<Domain, { counted: number; attended: number }>();
+  for (const row of people) {
+    const entry = domainTotals.get(row.person.domain) ?? { counted: 0, attended: 0 };
+    entry.counted += row.counted;
+    entry.attended += row.attended;
+    domainTotals.set(row.person.domain, entry);
+  }
+
+  return {
+    meetings: taken.length,
+    finalised: taken.filter((meeting) => meeting.finalisedAt).length,
+    rate: totals.counted ? Math.round((totals.attended / totals.counted) * 100) : 0,
+    people: people.sort((a, b) => a.rate - b.rate || b.counted - a.counted),
+    byDomain: [...domainTotals.entries()].map(([domain, entry]) => ({
+      domain,
+      label: labels[domain],
+      counted: entry.counted,
+      rate: entry.counted ? Math.round((entry.attended / entry.counted) * 100) : 0,
+    })),
+  };
 }

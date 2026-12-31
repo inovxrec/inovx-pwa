@@ -25,8 +25,15 @@
   right: calc(var(--s-8) * -1);
   bottom: calc(var(--s-8) * -1);
   color: var(--on-ink);
-  opacity: 0.12;
+  opacity: 0.16;
   pointer-events: none;
+  /*
+    Cropped on purpose (§9.1.6), but at its natural size only a sliver showed
+    in the corner and read as a rendering glitch. Larger, the crop reads as a
+    choice.
+  */
+  transform: scale(1.6);
+  transform-origin: bottom right;
 }
 
 .auth__inner {
@@ -55,13 +62,21 @@
 .auth__tagline {
   font-family: 'Instrument Serif', Georgia, serif;
   font-style: italic;
-  color: var(--on-ink-mute);
+  font-size: 21px;
+  /* The one human line on the screen; muted grey at body size lost it. */
+  color: var(--on-ink);
 }
 
 .auth__card {
   width: 100%;
   border-radius: var(--r-xl);
   padding: var(--s-6);
+  /*
+    The sticker offset (§6), in mint because an ink shadow vanishes on the ink
+    ground. Lifts the one object on this screen off the black instead of
+    leaving it floating in it.
+  */
+  box-shadow: 6px 6px 0 var(--mint);
 }
 
 .auth__foot {

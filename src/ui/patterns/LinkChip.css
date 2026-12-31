@@ -53,7 +53,7 @@
   flex: none;
   width: 15px;
   height: 15px;
-  color: var(--st-review);
+  color: var(--st-review-text);
 }
 
 .link-chip__remove {

@@ -53,13 +53,30 @@
   --dom-core:       #F4EFE0;   /* core team, committees, club-wide */
 
   /* ---------- SEMANTIC STATE ---------- */
-  --st-todo:      #8A857A;
-  --st-progress:  #2E6BE6;
-  --st-review:    #E0930A;
-  --st-done:      #1F9D5B;
-  --st-blocked:   #D62828;
-  --st-proposed:  #7A5AF8;
-  --st-cancelled: #948D80;
+  /*
+    Two shades per state, because one colour cannot do both jobs. A tag is a
+    fill with --ink text on it; a "late" date is the colour itself as text on
+    paper. The old single values were bright web primaries that managed neither:
+    ink on #2E6BE6 was 4.1:1, ink on #D62828 3.9:1, and #D62828 on paper 4.4:1 —
+    all under 4.5 for text this small.
+
+    Fills are warmer and lighter, to sit with paper, mint and flame rather than
+    against them; every one carries --ink at 6:1 or better. The -text shades are
+    for colour-as-text on paper and paper-hi, at 5:1 or better.
+  */
+  --st-todo:      #A39D90;
+  --st-progress:  #6F93EC;
+  --st-review:    #EBA53C;
+  --st-done:      #45B37A;
+  --st-blocked:   #EC6A55;
+  --st-proposed:  #9C84F7;
+  --st-cancelled: #ABA496;
+
+  --st-progress-text: #2B55B8;
+  --st-review-text:   #93560A;
+  --st-done-text:     #1C7444;
+  --st-blocked-text:  #B4281C;
+  --st-proposed-text: #5B3FD0;
 
   /* ---------- SPACE (the only allowed gaps) ---------- */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;

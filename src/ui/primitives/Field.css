@@ -14,7 +14,7 @@
 
 .field__count { color: var(--on-paper-faint); font-variant-numeric: tabular-nums; }
 .field--on-ink .field__count { color: var(--on-ink-faint); }
-.field__count--warn { color: var(--st-blocked); }
+.field__count--warn { color: var(--st-blocked-text); }
 
 .field__shell {
   display: flex;
@@ -77,12 +77,12 @@
 
 /* ---------- ERROR ---------- */
 .field--error .field__shell {
-  border-color: var(--st-blocked);
+  border-color: var(--st-blocked-text);
   border-width: var(--b-bold);
 }
 .field--error .field__shell:focus-within { box-shadow: 0 0 0 3px var(--flame-soft); }
 
-.field__error { color: var(--st-blocked); }
+.field__error { color: var(--st-blocked-text); }
 .field__hint  { color: var(--on-paper-mute); }
 .field--on-ink .field__hint { color: var(--on-ink-mute); }
 

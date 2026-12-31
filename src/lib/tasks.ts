@@ -11,6 +11,8 @@ export interface Person {
   initials: string;
   /** Decides the avatar's colour, which is what makes a board scannable (§7.9). */
   domain: Domain;
+  /** An uploaded photo, shown in place of the initials when present. */
+  avatar?: string;
 }
 
 export interface ChecklistItem {

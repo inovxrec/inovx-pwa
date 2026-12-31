@@ -1,0 +1,34 @@
+/* The club leaderboard, on People and on Insights, and the points dialog. */
+
+.leaderboard { display: flex; flex-direction: column; list-style: none; }
+.leaderboard__rule { margin-bottom: var(--s-3); color: var(--on-paper-mute); }
+
+.leaderboard__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 48px;
+  padding: var(--s-2) 0;
+}
+.leaderboard__row + .leaderboard__row { border-top: var(--b-hair) solid var(--mint-line); }
+
+.leaderboard__place { flex: none; width: 28px; text-align: center; color: var(--on-paper-mute); }
+.leaderboard__unplaced { color: var(--on-paper-faint); }
+.leaderboard__who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.leaderboard__name { color: var(--on-paper); overflow-wrap: anywhere; }
+.leaderboard__finished { color: var(--on-paper-mute); }
+.leaderboard__points { color: var(--on-paper); }
+.leaderboard__search { margin-bottom: var(--s-3); }
+.leaderboard__change { flex: none; display: flex; gap: var(--s-1); }
+
+.points { display: flex; flex-direction: column; gap: var(--s-4); }
+.points__now { color: var(--on-paper); }
+.points__way, .points__picks { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.points__field { display: flex; flex-direction: column; gap: var(--s-2); }
+.points__heading { color: var(--on-paper); font-weight: 700; }
+.points__quiet { color: var(--on-paper-mute); }
+.points__list { display: flex; flex-direction: column; list-style: none; }
+.points__entry { display: flex; align-items: baseline; gap: var(--s-3); padding: var(--s-2) 0; }
+.points__entry + .points__entry { border-top: var(--b-hair) solid var(--paper-line); }
+.points__amount { flex: none; min-width: 44px; color: var(--on-paper); }
+.points__reason { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--on-paper); }

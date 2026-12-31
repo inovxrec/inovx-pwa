@@ -169,6 +169,12 @@ export const IconPlus = () => (
   </Icon>
 );
 
+export const IconMinus = () => (
+  <Icon>
+    <path d="M5 12h14" />
+  </Icon>
+);
+
 /** The `⋯` overflow trigger on a card or a task header. */
 export const IconEllipsis = () => (
   <Icon>

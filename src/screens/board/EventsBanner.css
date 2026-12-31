@@ -1,0 +1,102 @@
+/*
+  The next event, as a ticket across the top of the board: a stub with the
+  date, a perforation, then what and where. Paper on the ink ground, with the
+  sticker offset — the one raised object above the columns.
+*/
+.events-banner {
+  --event-accent: var(--flame);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  color: var(--on-paper);
+  box-shadow: 4px 4px 0 var(--event-accent);
+  overflow: hidden;
+}
+
+.events-banner--empty { box-shadow: none; background: var(--ink-raised); color: var(--on-ink); }
+.events-banner--empty .events-banner__eyebrow,
+.events-banner--empty .events-banner__meta { color: var(--on-ink-mute); }
+
+.events-banner__stub {
+  flex: none;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-right: var(--s-4);
+  border-right: 2px dashed var(--paper-line-2);
+  text-align: center;
+}
+
+.events-banner__countdown { color: var(--flame-press); white-space: nowrap; }
+
+.events-banner__day {
+  font-family: Anton, 'Arial Narrow', Impact, sans-serif;
+  font-size: 38px;
+  line-height: 1;
+}
+
+.events-banner__month { color: var(--on-paper-mute); text-transform: uppercase; }
+
+.events-banner__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  justify-content: center;
+}
+
+.events-banner__eyebrow { color: var(--on-paper-mute); }
+.events-banner__title { color: var(--on-paper); overflow-wrap: anywhere; }
+.events-banner__meta { color: var(--on-paper-mute); }
+
+.events-banner__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  position: relative;
+  z-index: 1;
+}
+
+/* A faint calendar sticker tucked into the corner, behind the buttons. */
+.events-banner__sticker {
+  position: absolute;
+  right: -10px;
+  bottom: -14px;
+  color: var(--event-accent);
+  opacity: 0.25;
+  transform: rotate(-12deg) scale(1.6);
+  pointer-events: none;
+}
+
+@media (max-width: 719px) {
+  .events-banner { flex-wrap: wrap; }
+  .events-banner__actions { width: 100%; justify-content: flex-end; }
+}
+
+/* ---------- dialogs ---------- */
+.events-banner__form { display: flex; flex-direction: column; gap: var(--s-3); }
+.events-banner__note { color: var(--on-paper-mute); }
+
+.events-banner__list { display: flex; flex-direction: column; list-style: none; }
+.events-banner__list > li + li { border-top: var(--b-hair) solid var(--paper-line); }
+
+.events-banner__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+}
+
+.events-banner__item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.events-banner__item-title { color: var(--on-paper); font-weight: 600; }
+.events-banner__item-meta { color: var(--on-paper-mute); }
+.events-banner__item-desc { color: var(--on-paper-mute); margin-top: var(--s-1); }

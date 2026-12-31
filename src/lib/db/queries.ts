@@ -1,7 +1,7 @@
 import { supabase } from '../supabase';
 import type { Committee } from '../../store/committeeStore';
 import type { Domain, Person, Task } from '../tasks';
-import type { AppNotification, Meeting, Member } from '../club';
+import type { AppNotification, ClubEvent, Meeting, Member } from '../club';
 import type { AssignmentStrategy, Integration, OccasionRule } from '../admin';
 import {
   directoryToMember, toAnnouncement, toDomain, toIntegration, toMeeting, toNotification,
@@ -60,6 +60,24 @@ export async function fetchUsers(tenureId: string): Promise<UserRow[]> {
   return (data ?? []) as UserRow[];
 }
 
+/**
+ * Everyone on the tenure, deactivated accounts included — for the Members
+ * admin screen, the one place someone who has been switched off must still be
+ * findable, or they could never be switched back on.
+ */
+export async function fetchAllUsers(tenureId: string): Promise<UserRow[]> {
+  const { data, error } = await supabase
+    .from('users')
+    .select(
+      'id, tenure_id, email, name, initials, role, domain_id, domain, position_title, status, must_change_password, avatar_url, viewer_kind',
+    )
+    .eq('tenure_id', tenureId)
+    .order('name');
+
+  if (error) throw error;
+  return (data ?? []) as UserRow[];
+}
+
 /** One person's own profile row, by auth id. */
 export async function fetchProfile(userId: string): Promise<UserRow | null> {
   const { data, error } = await supabase
@@ -105,6 +123,7 @@ export async function fetchCommittees(tenureId: string): Promise<Committee[]> {
     const members = byCommittee.get(row.id) ?? [];
     return {
       id: row.slug || row.id,
+      rowId: row.id,
       name: row.name,
       members,
       domains: [...new Set(members.map((p) => p.domain))],
@@ -386,6 +405,56 @@ export async function inviteViewer(input: {
   return { emailed: result?.emailed ?? false, warning: result?.warning };
 }
 
+/**
+ * Issues a committee member an account, through the same edge function as a
+ * viewer. They get a reset link and choose their own password.
+ */
+export async function inviteMember(input: {
+  name: string;
+  email: string;
+  role: 'member' | 'admin';
+  domain: string;
+  position?: string;
+}): Promise<InviteResult> {
+  const { data, error } = await supabase.functions.invoke('invite-viewer', {
+    body: { ...input, kind: 'member' },
+  });
+
+  if (error) {
+    const response = (error as { context?: Response }).context;
+    if (response) {
+      const body = await response.json().catch(() => null) as { error?: string } | null;
+      if (body?.error) throw new Error(body.error);
+    }
+    throw error;
+  }
+
+  const result = data as { emailed?: boolean; warning?: string };
+  return { emailed: result?.emailed ?? false, warning: result?.warning };
+}
+
+/** One checked call; the server enforces who may change what. */
+export async function updateMember(input: {
+  userId: string;
+  name: string;
+  title: string;
+  role: 'member' | 'admin' | 'super_admin' | 'faculty';
+  domain: string | null;
+  status: 'active' | 'inactive' | 'suspended';
+  viewerKind?: 'faculty_coordinator' | 'support_committee' | null;
+}): Promise<void> {
+  const { error } = await supabase.rpc('update_member', {
+    p_user: input.userId,
+    p_name: input.name,
+    p_title: input.title,
+    p_role: input.role,
+    p_domain: input.domain ?? '',
+    p_status: input.status,
+    p_viewer_kind: input.viewerKind ?? null,
+  });
+  if (error) throw error;
+}
+
 export async function deleteTaskLink(linkId: string): Promise<void> {
   const { error } = await supabase.from('task_links').delete().eq('id', linkId);
   if (error) throw error;
@@ -461,17 +530,40 @@ export async function fetchDirectory(
 export async function fetchMeetings(
   tenureId: string,
   contextName: (type: string | null, id: string | null) => string,
+  people: Person[],
 ): Promise<Meeting[]> {
-  const { data, error } = await supabase
-    .from('meetings')
-    .select(
-      'id, title, description, scheduled_at, location, context_type, context_id, created_by, attendance ( id, meeting_id, user_id, status, notes, users(*) )',
-    )
-    .eq('tenure_id', tenureId)
-    .order('scheduled_at', { ascending: false });
+  /*
+    Who each meeting is for comes from the server, not from the attendance rows.
+    It used to be read off those rows, so a meeting nobody had marked yet had
+    nobody on it — "0 invited", and an attendance grid with no one to mark.
+  */
+  const [meetings, rosters] = await Promise.all([
+    supabase
+      .from('meetings')
+      .select(
+        'id, title, description, scheduled_at, location, context_type, context_id, created_by, attendance_finalised_at, attendance ( id, meeting_id, user_id, status, notes, users(*) ), meeting_action_items ( id, text, owner_id, task_id, created_at, tasks ( task_number ) ), meeting_invitees ( user_id )',
+      )
+      .eq('tenure_id', tenureId)
+      .order('scheduled_at', { ascending: false }),
+    supabase.rpc('meeting_rosters', { p_tenure: tenureId }),
+  ]);
 
-  if (error) throw error;
-  return ((data ?? []) as unknown as MeetingRow[]).map((row) => toMeeting(row, contextName));
+  if (meetings.error) throw meetings.error;
+  if (rosters.error) throw rosters.error;
+
+  const byId = new Map(people.map((person) => [person.id, person]));
+  const rosterOf = new Map<string, Person[]>();
+  for (const entry of (rosters.data ?? []) as Array<{ meeting_id: string; user_id: string }>) {
+    const person = byId.get(entry.user_id);
+    if (!person) continue;
+    const list = rosterOf.get(entry.meeting_id);
+    if (list) list.push(person);
+    else rosterOf.set(entry.meeting_id, [person]);
+  }
+
+  return ((meetings.data ?? []) as unknown as MeetingRow[]).map((row) =>
+    toMeeting(row, contextName, rosterOf.get(row.id) ?? [], byId),
+  );
 }
 
 export async function insertMeeting(input: {
@@ -480,19 +572,66 @@ export async function insertMeeting(input: {
   scheduledAt: string;
   location: string | null;
   description: string | null;
-  createdBy: string | null;
+  contextType: 'all' | 'domain' | 'committee';
+  contextId: string | null;
+  inviteeIds: string[];
 }): Promise<void> {
-  const { error } = await supabase.from('meetings').insert({
-    tenure_id: input.tenureId,
-    title: input.title,
-    scheduled_at: input.scheduledAt,
-    location: input.location,
-    description: input.description,
-    context_type: 'all',
-    created_by: input.createdBy,
+  /*
+    One call, not two, and deliberately so. The announcement used to ride a
+    trigger on `meetings`, which fired before any guest list could be written —
+    so a meeting for four people told all thirty-nine. `schedule_meeting` writes
+    the meeting, writes the guests, and announces last, inside one transaction.
+
+    `created_by` is not passed: the function reads auth.uid() itself, so the
+    browser cannot claim a meeting was scheduled by somebody else.
+  */
+  const { error } = await supabase.rpc('schedule_meeting', {
+    p_tenure: input.tenureId,
+    p_title: input.title,
+    p_scheduled_at: input.scheduledAt,
+    p_location: input.location,
+    p_description: input.description,
+    p_context_type: input.contextType,
+    p_context_id: input.contextId,
+    p_invitees: input.inviteeIds.length > 0 ? input.inviteeIds : null,
   });
 
   if (error) throw error;
+}
+
+/**
+ * Changes a scheduled meeting — title, time, place, and who it is for. One
+ * server call, which checks the caller may (an admin, or whoever scheduled it),
+ * swaps the guest list, and tells whoever was added, moved or taken off.
+ */
+export async function updateMeeting(input: {
+  meetingId: string;
+  title: string;
+  scheduledAt: string;
+  location: string | null;
+  description: string | null;
+  contextType: 'all' | 'domain' | 'committee';
+  contextId: string | null;
+  inviteeIds: string[];
+}): Promise<void> {
+  const { error } = await supabase.rpc('update_meeting', {
+    p_meeting: input.meetingId,
+    p_title: input.title,
+    p_scheduled_at: input.scheduledAt,
+    p_location: input.location,
+    p_description: input.description,
+    p_context_type: input.contextType,
+    p_context_id: input.contextId,
+    p_invitees: input.inviteeIds.length > 0 ? input.inviteeIds : null,
+  });
+  if (error) throw error;
+}
+
+/** Cancels a meeting, telling whoever it was for. Returns how many were told. */
+export async function cancelMeeting(meetingId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('cancel_meeting', { p_meeting: meetingId });
+  if (error) throw error;
+  return data as number;
 }
 
 /**
@@ -516,26 +655,196 @@ export async function saveMinutes(
   if (error) throw error;
 }
 
-/** One row per person marked, replacing whatever the meeting had before. */
-export async function saveAttendance(
-  tenureId: string,
+/**
+ * Records a meeting's attendance: everyone on its roster is present unless
+ * named here. One server call, which also checks the caller may mark it (admins
+ * and domain leads) and, the first time, sends faculty coordinators the result.
+ */
+export async function recordAttendance(
   meetingId: string,
-  marks: Array<{ userId: string; status: 'present' | 'absent' | 'excused' }>,
-): Promise<void> {
-  const cleared = await supabase.from('attendance').delete().eq('meeting_id', meetingId);
-  if (cleared.error) throw cleared.error;
+  absent: string[],
+  excused: string[],
+): Promise<number> {
+  const { data, error } = await supabase.rpc('record_attendance', {
+    p_meeting: meetingId,
+    p_absent: absent,
+    p_excused: excused,
+  });
 
-  if (marks.length === 0) return;
+  if (error) throw error;
+  return data as number;
+}
 
-  const { error } = await supabase.from('attendance').insert(
-    marks.map((mark) => ({
-      tenure_id: tenureId,
-      meeting_id: meetingId,
-      user_id: mark.userId,
-      status: mark.status,
-    })),
-  );
+/** Locks the attendance and sends faculty coordinators the report. Super admins only. */
+export async function finaliseAttendance(meetingId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('finalise_attendance', { p_meeting: meetingId });
+  if (error) throw error;
+  return data as number;
+}
 
+export async function reopenAttendance(meetingId: string): Promise<void> {
+  const { error } = await supabase.rpc('reopen_attendance', { p_meeting: meetingId });
+  if (error) throw error;
+}
+
+export async function addActionItem(
+  meetingId: string,
+  text: string,
+  ownerId: string | null,
+): Promise<string> {
+  const { data, error } = await supabase
+    .from('meeting_action_items')
+    .insert({ meeting_id: meetingId, text, owner_id: ownerId })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return (data as { id: string }).id;
+}
+
+export async function linkActionItemTask(itemId: string, taskId: string): Promise<void> {
+  const { error } = await supabase
+    .from('meeting_action_items')
+    .update({ task_id: taskId })
+    .eq('id', itemId);
+  if (error) throw error;
+}
+
+export async function deleteActionItem(itemId: string): Promise<void> {
+  const { error } = await supabase.from('meeting_action_items').delete().eq('id', itemId);
+  if (error) throw error;
+}
+
+/**
+ * Uploads the person's own photo to `avatars/<their id>/…` and points their
+ * profile at it. A fresh file name each time, so no browser shows the old one
+ * from cache.
+ */
+export async function uploadOwnPhoto(userId: string, file: File): Promise<string> {
+  const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${userId}/${Date.now()}.${extension}`;
+
+  const uploaded = await supabase.storage
+    .from('avatars')
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (uploaded.error) throw uploaded.error;
+
+  const url = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+
+  const { error } = await supabase.from('users').update({ avatar_url: url }).eq('id', userId);
+  if (error) throw error;
+  return url;
+}
+
+export async function removeOwnPhoto(userId: string): Promise<void> {
+  const { error } = await supabase.from('users').update({ avatar_url: null }).eq('id', userId);
+  if (error) throw error;
+}
+
+/* ------------------------------------------------------------ club events */
+
+interface ClubEventRow {
+  id: string;
+  title: string;
+  starts_at: string;
+  location: string | null;
+  description: string | null;
+  created_by: string | null;
+  domains: { slug: string } | null;
+}
+
+/** Upcoming events, and the last fortnight's, so a just-finished one still reads. */
+export async function fetchClubEvents(tenureId: string): Promise<ClubEvent[]> {
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from('club_events')
+    .select('id, title, starts_at, location, description, created_by, domains ( slug )')
+    .eq('tenure_id', tenureId)
+    .gte('starts_at', since)
+    .order('starts_at');
+
+  if (error) throw error;
+  return ((data ?? []) as unknown as ClubEventRow[]).map((row) => ({
+    id: row.id,
+    title: row.title,
+    startsAt: row.starts_at,
+    date: new Date(row.starts_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }),
+    location: row.location ?? undefined,
+    description: row.description ?? undefined,
+    domain: row.domains ? toDomain(row.domains.slug) : undefined,
+    createdBy: row.created_by ?? undefined,
+  }));
+}
+
+export async function insertClubEvent(input: {
+  tenureId: string;
+  title: string;
+  startsAt: string;
+  location: string | null;
+  description: string | null;
+  domainId: string | null;
+  createdBy: string;
+}): Promise<void> {
+  const { error } = await supabase.from('club_events').insert({
+    tenure_id: input.tenureId,
+    title: input.title,
+    starts_at: input.startsAt,
+    location: input.location,
+    description: input.description,
+    domain_id: input.domainId,
+    created_by: input.createdBy,
+  });
+  if (error) throw error;
+}
+
+/* ------------------------------------------------- points and leaderboard */
+
+export interface Standing {
+  userId: string;
+  name: string;
+  /** `null` until they have a point or a finished task. */
+  place: number | null;
+  /** Both `null` for everyone but a super admin: the server does not send them. */
+  points: number | null;
+  /** Tasks finished, which settles a tie. */
+  finished: number | null;
+}
+
+/** The club's board, already in order. Counted on the server: see 20261231010000. */
+export async function fetchLeaderboard(): Promise<Standing[]> {
+  const { data, error } = await supabase.rpc('club_leaderboard');
+  if (error) throw error;
+  return ((data ?? []) as Array<{ user_id: string; name: string; place: number | null; points: number | null; finished: number | null }>)
+    .map((row) => ({ userId: row.user_id, name: row.name, place: row.place, points: row.points, finished: row.finished }));
+}
+
+export interface PointEntry {
+  id: string;
+  points: number;
+  reason: string;
+  at: string;
+}
+
+/** One person's points, newest first. Super admins only; empty for anyone else. */
+export async function fetchPointEntries(userId: string): Promise<PointEntry[]> {
+  const { data, error } = await supabase
+    .from('point_entries')
+    .select('id, points, reason, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return (data ?? []).map((row) => ({ id: row.id, points: row.points, reason: row.reason, at: row.created_at }));
+}
+
+/** Gives points, or takes them away when negative. Returns the new total. */
+export async function givePoints(userId: string, points: number, reason: string): Promise<number> {
+  const { data, error } = await supabase.rpc('give_points', { p_user: userId, p_points: points, p_reason: reason });
+  if (error) throw error;
+  return data as number;
+}
+
+export async function deleteClubEvent(id: string): Promise<void> {
+  const { error } = await supabase.from('club_events').delete().eq('id', id);
   if (error) throw error;
 }
 

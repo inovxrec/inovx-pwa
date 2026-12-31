@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useToast } from '../../hooks/useToast';
 import { describeError } from '../../lib/supabase';
-import { fetchTenures } from '../../lib/db/queries';
+import { fetchAllUsers, fetchTenures } from '../../lib/db/queries';
+import { downloadCsv, today } from '../../lib/csv';
+import { useClub } from '../../store/ClubProvider';
+import { useTasks } from '../../store/taskStore';
+import { useMeetings } from '../../hooks/useMeetings';
+import { DOMAIN_LABELS, STATE_LABELS } from '../../lib/tasks';
 import type { TenureRow } from '../../lib/db/rows';
 import { HANDOVER_STEPS } from '../../lib/admin';
 import { Button } from '../../ui/primitives/Button';
@@ -18,6 +23,64 @@ const SCREEN = ADMIN_SCREENS.find((s) => s.id === 'archive')!;
 export function AdminArchive() {
   const toast = useToast();
   const [step, setStep] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const { tenureId } = useClub();
+  const { tasks } = useTasks();
+  const { meetings } = useMeetings();
+
+  /*
+    "Export everything", for real: three files, downloaded here and now. This
+    button used to say the archive would be emailed, and nothing ever sent it.
+  */
+  async function exportMembers() {
+    if (!tenureId) return;
+    try {
+      const rows = await fetchAllUsers(tenureId);
+      downloadCsv(
+        `inovx-members-${today()}.csv`,
+        ['Name', 'Email', 'Access', 'Domain', 'Position', 'Viewer kind', 'Status'],
+        rows.map((row) => [
+          row.name, row.email, row.role, row.domain ?? '', row.position_title ?? '',
+          row.viewer_kind ?? '', row.status,
+        ]),
+      );
+    } catch (caught) {
+      toast.show(describeError(caught), { tone: 'error' });
+    }
+  }
+
+  function exportTasks() {
+    downloadCsv(
+      `inovx-tasks-${today()}.csv`,
+      ['Number', 'Title', 'Domain', 'Board', 'State', 'Priority', 'Assignees', 'Due', 'Raised'],
+      tasks.map((task) => [
+        task.number, task.title, DOMAIN_LABELS[task.domain], task.boardName,
+        STATE_LABELS[task.state], task.priority,
+        task.assignees.map((person) => person.name).join('; '),
+        task.due ?? '', task.createdAt,
+      ]),
+    );
+  }
+
+  /* One row per person per meeting — the shape a spreadsheet can pivot. */
+  function exportAttendance() {
+    const rows: unknown[][] = [];
+    for (const meeting of meetings) {
+      const marked = Object.keys(meeting.attendance).length > 0;
+      for (const person of meeting.invited) {
+        rows.push([
+          meeting.date, meeting.title, meeting.context, person.name,
+          marked ? meeting.attendance[person.id] ?? 'not marked' : 'not taken',
+          meeting.finalisedAt ? 'final' : marked ? 'draft' : '',
+        ]);
+      }
+    }
+    downloadCsv(
+      `inovx-attendance-${today()}.csv`,
+      ['Date', 'Meeting', 'For', 'Person', 'Attendance', 'Record'],
+      rows,
+    );
+  }
   const [confirming, setConfirming] = useState(false);
 
   const [tenures, setTenures] = useState<TenureRow[]>([]);
@@ -50,7 +113,7 @@ export function AdminArchive() {
         <Button
           variant="outline-light"
           size="sm"
-          onClick={() => toast.show('Export queued — we will email the archive.')}
+          onClick={() => setExporting(true)}
         >
           Export everything
         </Button>
@@ -131,6 +194,27 @@ export function AdminArchive() {
           )}
         </div>
       </Card>
+
+      <Modal
+        open={exporting}
+        onClose={() => setExporting(false)}
+        title="Export everything"
+        footer={<Button variant="ghost" onClick={() => setExporting(false)}>Done</Button>}
+      >
+        <div className="admin__form">
+          <p className="body-sm admin__note">
+            Each is a CSV that opens in Excel or Google Sheets, made from what is
+            in the app right now. Nothing is emailed or stored anywhere else.
+          </p>
+          <Button variant="outline" onClick={() => void exportMembers()}>Members</Button>
+          <Button variant="outline" disabled={tasks.length === 0} onClick={exportTasks}>
+            {`Tasks (${tasks.length})`}
+          </Button>
+          <Button variant="outline" disabled={meetings.length === 0} onClick={exportAttendance}>
+            {`Meetings and attendance (${meetings.length})`}
+          </Button>
+        </div>
+      </Modal>
 
       <Modal
         open={confirming}

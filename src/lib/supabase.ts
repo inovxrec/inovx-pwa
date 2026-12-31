@@ -54,7 +54,18 @@ export function describeError(error: unknown): string {
   const message = (error as { message?: string }).message;
   const code = (error as { code?: string }).code;
 
+  // GoTrue's word for an account `update_member` has deactivated.
+  if (message && /banned/i.test(message)) {
+    return 'This account has been deactivated. Ask a super admin if that is a mistake.';
+  }
+
   if (code === 'PGRST301' || code === '42501') {
+    /*
+      The club's own functions raise 42501 with a sentence written for the
+      person ("Only a super admin can finalise attendance."). Postgres's own
+      denials are not written for anyone, so only those get the generic line.
+    */
+    if (message && !/row-level security|permission denied|JWT/i.test(message)) return message;
     return 'You do not have access to this.';
   }
 

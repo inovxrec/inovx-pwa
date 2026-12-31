@@ -28,6 +28,10 @@ import { Forbidden, NotFound, RouteError, ServerError } from './screens/system/S
   sees, and a spinner in front of a password field to save a few kilobytes would
   be a worse trade.
 */
+// Dev only. The condition is a build-time constant, so production drops the import entirely.
+const DevPreview = import.meta.env.DEV
+  ? lazy(() => import('./screens/dev/Preview').then((m) => ({ default: m.Preview })))
+  : null;
 const KitchenSink = lazy(() => import('./screens/kitchen-sink/KitchenSink').then((m) => ({ default: m.KitchenSink })));
 const Welcome = lazy(() => import('./screens/onboarding/Welcome').then((m) => ({ default: m.Welcome })));
 const MyDay = lazy(() => import('./screens/my-day/MyDay').then((m) => ({ default: m.MyDay })));
@@ -162,6 +166,9 @@ const router = createBrowserRouter([
       // Phase 1's review surface. Outside the shell — it is not a product screen.
       { path: 'kitchen-sink', element: <KitchenSink /> },
 
+      // Layout previews with sample rows. Never in a production build.
+      ...(DevPreview ? [{ path: 'dev/preview', element: <DevPreview /> }] : []),
+
       {
         element: (
           <RequireSession>
@@ -260,7 +267,7 @@ const router = createBrowserRouter([
           // Reachable directly so the states can be reviewed before the screens
           // that throw them exist.
           { path: '403', handle: { title: 'No access' }, element: <Forbidden /> },
-          { path: '500', handle: { title: 'Error' }, element: <ServerError requestId="req_8f21c0" /> },
+          { path: '500', handle: { title: 'Error' }, element: <ServerError /> },
           { path: '*', handle: { title: 'Not found' }, element: <NotFound /> },
         ],
       },

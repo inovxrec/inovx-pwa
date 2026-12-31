@@ -10,6 +10,8 @@ import { calendarEvents, eventIsLate, VIEWER_KIND_LABELS } from '../../lib/club'
 import { formatDate, startOfToday } from '../../lib/tasks';
 import { Button } from '../../ui/primitives/Button';
 import { Card, DataView, type Column } from '../../ui/patterns';
+import { downloadCsv, today } from '../../lib/csv';
+import { SeasonHero } from '../../seasonal/SeasonHero';
 import './OversightDeck.css';
 
 /**
@@ -89,6 +91,8 @@ export function OversightDeck() {
 
   return (
     <div className="oversight">
+      <SeasonHero />
+
       {/*
         §9.6 asks for plain-language sentences rather than a metric wall — the
         figures are the same ones every other screen reads, written out.
@@ -119,7 +123,16 @@ export function OversightDeck() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => toast.show('Export queued — we will email the file.')}
+              onClick={() => {
+                // A real file, now. It used to say "we will email the file",
+                // and nothing ever did.
+                downloadCsv(
+                  `inovx-by-domain-${today()}.csv`,
+                  ['Domain', 'Complete %', 'Open', 'Overdue', 'Done'],
+                  rollups.map((row) => [row.label, row.completion, row.open, row.overdue, row.done]),
+                );
+                toast.show('Downloaded.', { tone: 'success' });
+              }}
             >
               Export CSV
             </Button>

@@ -280,7 +280,7 @@ export function TaskBody({ task, me, can, onMove, onBack, showBack }: TaskBodyPr
                 {task.assignees.length > 0 ? (
                   <AvatarStack
                     people={task.assignees.map((p) => ({
-                      name: p.name, initials: p.initials, channel: p.domain,
+                      name: p.name, initials: p.initials, channel: p.domain, src: p.avatar,
                     }))}
                   />
                 ) : (

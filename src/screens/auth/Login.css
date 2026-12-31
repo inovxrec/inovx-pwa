@@ -32,7 +32,7 @@
   padding: var(--s-3);
   border-radius: var(--r-sm);
   background: var(--flame-soft);
-  color: var(--st-blocked);
+  color: var(--st-blocked-text);
   font-weight: 600;
 }
 

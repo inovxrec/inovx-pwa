@@ -39,14 +39,14 @@
 .datepicker__trigger:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .datepicker--error .datepicker__trigger {
-  border-color: var(--st-blocked);
+  border-color: var(--st-blocked-text);
   border-width: var(--b-bold);
 }
 
 .datepicker__value--empty { color: var(--on-paper-faint); }
 .datepicker--on-ink .datepicker__value--empty { color: var(--on-ink-faint); }
 
-.datepicker__error { color: var(--st-blocked); }
+.datepicker__error { color: var(--st-blocked-text); }
 .datepicker__hint  { color: var(--on-paper-mute); }
 
 /* ---------- CALENDAR ---------- */

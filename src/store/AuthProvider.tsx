@@ -33,6 +33,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error('Your account has no profile yet. Ask the core team to finish setting it up.');
     }
 
+    /*
+      Deactivated. The account is also banned in auth by `update_member`, so a
+      fresh sign-in is refused before it gets here; this catches a session that
+      was already open when it happened.
+    */
+    if (profile.status !== 'active') {
+      await supabase.auth.signOut();
+      throw new Error('This account has been deactivated. Ask a super admin if that is a mistake.');
+    }
+
     const next: Session = {
       email: profile.email || email,
       name: profile.name,

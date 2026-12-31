@@ -38,6 +38,7 @@ export function CommentItem({ comment, className }: CommentItemProps) {
         size={32}
         name={comment.author.name}
         initials={comment.author.initials}
+        src={comment.author.avatar}
         channel={comment.author.domain}
       />
 

@@ -162,7 +162,7 @@
 
 .admin__waiting--stale {
   background: var(--flame-soft);
-  color: var(--st-blocked);
+  color: var(--st-blocked-text);
   font-weight: 700;
 }
 
@@ -220,7 +220,7 @@
 
 .surface-mint .admin__conflicts { background: var(--mint-hi); }
 
-.admin__conflicts-head { color: var(--st-review); }
+.admin__conflicts-head { color: var(--st-review-text); }
 
 .admin__conflict-list {
   display: flex;
@@ -286,3 +286,26 @@
   justify-content: flex-end;
   padding-top: var(--s-2);
 }
+
+/* ---------- CSV IMPORT ---------- */
+
+.admin__import {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.admin__import > li + li { border-top: var(--b-hair) solid var(--paper-line); }
+
+.admin__import-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+}
+
+.admin__import-line { flex: none; width: 24px; color: var(--on-paper-faint); }
+.admin__import-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.admin__import-meta { color: var(--on-paper-mute); overflow-wrap: anywhere; }
+.admin__import-problem { color: var(--st-blocked-text); }

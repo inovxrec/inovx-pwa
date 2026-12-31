@@ -24,7 +24,7 @@
 
 .myday__counts { color: var(--on-ink-mute); }
 .myday__sep { color: var(--on-ink-faint); }
-.myday__overdue { color: var(--st-blocked); font-weight: 600; }
+.myday__overdue { color: var(--st-blocked-text); font-weight: 600; }
 
 .myday__stack {
   display: flex;
@@ -66,7 +66,7 @@
   left: var(--s-2);
   top: 50%;
   transform: translateY(-50%);
-  color: var(--st-done);
+  color: var(--st-done-text);
 }
 
 .myday__waiting {

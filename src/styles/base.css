@@ -295,3 +295,30 @@ a { color: inherit; }
   min-height: 100dvh;
   background: var(--ink);
 }
+
+/* ---------- CELEBRATE (lib/celebrate.ts) ---------- */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-toast);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Torn-paper chips: a skewed radius so none of them reads as a dot. */
+.celebrate__chip {
+  position: absolute;
+  border-radius: 2px 5px 1px 4px;
+  box-shadow: 1px 1px 0 var(--ink);
+  animation: celebrate-burst 1.15s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes celebrate-burst {
+  0% { transform: translate(-50%, -50%) scale(0.4) rotate(0); opacity: 1; }
+  55% { opacity: 1; }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 120px))
+      scale(1) rotate(var(--spin));
+    opacity: 0;
+  }
+}

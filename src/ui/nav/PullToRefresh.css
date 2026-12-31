@@ -1,0 +1,41 @@
+/*
+  The browser's own pull-to-reload reloads the whole app. Ours reloads the data;
+  only one of them may answer the gesture.
+*/
+html, body { overscroll-behavior-y: contain; }
+
+.ptr {
+  position: fixed;
+  top: calc(var(--header-h) - 8px);
+  left: 50%;
+  z-index: var(--z-sticky);
+  pointer-events: none;
+}
+
+/* A paper disc with a sticker edge — the same object language as the cards. */
+.ptr__disc {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--flame);
+  box-shadow: 3px 3px 0 var(--ink);
+  opacity: calc(0.4 + var(--ptr-progress) * 0.6);
+}
+
+.ptr__glyph {
+  width: 22px;
+  height: 22px;
+  transform: rotate(calc(var(--ptr-progress) * 300deg));
+}
+
+.ptr--busy .ptr__glyph { animation: ptr-spin 700ms linear infinite; }
+
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ptr__glyph { transform: none; }
+  .ptr--busy .ptr__glyph { animation: none; }
+}

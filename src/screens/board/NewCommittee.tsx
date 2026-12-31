@@ -239,6 +239,7 @@ export function NewCommittee({ open, onClose, onCreated, editing, onDeleted }: N
                       size={24}
                       name={member.name}
                       initials={member.initials}
+                      src={member.avatar}
                       channel={member.domain}
                     />
                     <span className="committee-form__title micro">{member.title}</span>

@@ -48,6 +48,7 @@ export function toPerson(row: UserRow): Person {
     name: row.name,
     initials: initialsFor(row),
     domain: toDomain(row.domain),
+    avatar: row.avatar_url ?? undefined,
   };
 }
 
@@ -60,6 +61,7 @@ export function toMember(row: UserRow, committees: string[] = [], birthday = '')
     birthday,
     email: row.email,
     viewerKind: row.viewer_kind ?? undefined,
+    status: row.status,
   };
 }
 
@@ -191,31 +193,55 @@ export function toTask(row: TaskRow, context: TaskContext): Task {
 export function toMeeting(
   row: MeetingRow,
   contextName: (type: string | null, id: string | null) => string,
+  roster: Person[] = [],
+  peopleById: Map<string, Person> = new Map(),
 ): Meeting {
   const attendance: Record<string, 'present' | 'absent' | 'excused'> = {};
-  const invited: Person[] = [];
+  const invited: Person[] = [...roster];
+  const onRoster = new Set(roster.map((person) => person.id));
 
   for (const entry of row.attendance ?? []) {
     if (!entry.users) continue;
-    invited.push(toPerson(entry.users));
+    // Someone marked who is no longer on the roster — left the club since —
+    // still belongs on that meeting's record.
+    if (!onRoster.has(entry.users.id)) invited.push(toPerson(entry.users));
     // The schema has a fourth state, `late`, that the UI does not model. It
     // counts as present, which is what it means for a quorum.
     attendance[entry.users.id] = entry.status === 'late' ? 'present' : entry.status;
   }
 
+  invited.sort((a, b) => a.name.localeCompare(b.name));
+
   return {
     id: row.id,
     title: row.title,
     context: contextName(row.context_type, row.context_id),
-    date: row.scheduled_at.slice(0, 10),
+    /*
+      The club's calendar day, not UTC's. Slicing the ISO string put a meeting
+      at 02:00 IST on the day before.
+    */
+    date: new Date(row.scheduled_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }),
+    startsAt: row.scheduled_at,
     location: row.location ?? undefined,
     /* A join link is stored in the description until the schema gains a column. */
     link: extractLink(row.description),
     published: Boolean(row.description),
     invited,
     attendance,
+    finalisedAt: row.attendance_finalised_at ?? undefined,
     minutes: row.description ?? '',
-    actions: [],
+    actions: [...(row.meeting_action_items ?? [])]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((item) => ({
+        id: item.id,
+        text: item.text,
+        owner: item.owner_id ? peopleById.get(item.owner_id) : undefined,
+        taskNumber: item.tasks?.task_number ?? undefined,
+      })),
+    contextType: row.context_type ?? 'all',
+    contextId: row.context_id,
+    guestIds: (row.meeting_invitees ?? []).map((entry) => entry.user_id),
+    createdBy: row.created_by,
   };
 }
 

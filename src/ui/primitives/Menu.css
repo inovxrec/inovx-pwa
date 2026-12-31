@@ -24,7 +24,7 @@
 .menu__item:not(:disabled):hover { background: var(--paper-lo); }
 .menu__item:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.menu__item--destructive { color: var(--st-blocked); }
+.menu__item--destructive { color: var(--st-blocked-text); }
 .menu__item--destructive:not(:disabled):hover { background: var(--flame-soft); }
 
 .menu__icon { display: inline-flex; width: 18px; height: 18px; flex: none; }

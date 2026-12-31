@@ -3,6 +3,8 @@ import { cn } from '../../lib/cn';
 import type { NavItem } from '../../lib/navConfig';
 import { Logo } from '../brand/Logo';
 import { Tag } from '../primitives/Tag';
+import { useSeason } from '../../seasonal/useSeason';
+import { seasonalAlertsIcon } from '../../seasonal/diwali/BoardBits';
 import './NavRail.css';
 
 export interface NavRailProps {
@@ -19,6 +21,8 @@ export interface NavRailProps {
  * screen readers.
  */
 export function NavRail({ items, counts = {} }: NavRailProps) {
+  // Alerts arrive in a season's own box — sweets for Diwali, a present for Christmas.
+  const { season } = useSeason();
   return (
     <nav className="rail" aria-label="Main">
       <div className="rail__brand">
@@ -27,7 +31,7 @@ export function NavRail({ items, counts = {} }: NavRailProps) {
 
       <ul className="rail__list">
         {items.map((item) => {
-          const Icon = item.icon;
+          const Icon = (item.id === 'notifications' && seasonalAlertsIcon(season)) || item.icon;
           const count = counts[item.id];
 
           return (

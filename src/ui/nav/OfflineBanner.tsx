@@ -1,8 +1,8 @@
 import './OfflineBanner.css';
 
 export interface OfflineBannerProps {
-  /** When the last successful sync happened, e.g. "14:02". */
-  lastSyncedAt?: string;
+  /** When the connection dropped, e.g. "2:02 pm". */
+  offlineSince?: string;
 }
 
 /**
@@ -12,10 +12,10 @@ export interface OfflineBannerProps {
  * aria-live is polite: losing connection should not interrupt what someone is
  * typing.
  */
-export function OfflineBanner({ lastSyncedAt }: OfflineBannerProps) {
+export function OfflineBanner({ offlineSince }: OfflineBannerProps) {
   return (
     <div className="offline body-sm" role="status" aria-live="polite">
-      Offline{lastSyncedAt ? ` — showing last synced ${lastSyncedAt}` : ''}. Changes will send when you reconnect.
+      Offline{offlineSince ? ` since ${offlineSince}, showing what had loaded by then` : ''}. Changes will send when you reconnect.
     </div>
   );
 }

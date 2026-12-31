@@ -51,7 +51,7 @@
   white-space: nowrap;
 }
 
-.strip__late { color: var(--st-blocked); font-weight: 700; }
+.strip__late { color: var(--st-blocked-text); font-weight: 700; }
 
 .strip__bar { grid-area: bar; }
 

@@ -1,19 +1,21 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTasks } from '../../store/taskStore';
 import { useAuth } from '../../store/authStore';
 import { usePermissionCheck } from '../../hooks/usePermission';
 import { useClub, useDomainSlugs } from '../../store/ClubProvider';
+import { useMeetings } from '../../hooks/useMeetings';
+import { DOMAIN_LABELS } from '../../lib/tasks';
 import {
-  OVERDUE_THRESHOLD, deckStats, domainRollups, leaderboard, workload,
+  OVERDUE_THRESHOLD, deckStats, domainRollups, workload, attendanceSummary,
 } from '../../lib/analytics';
 import { Avatar } from '../../ui/primitives/Avatar';
 import { Tag } from '../../ui/primitives/Tag';
 import { Card, StatCard } from '../../ui/patterns';
 import { BarChart } from '../../ui/charts/BarChart';
+import { Leaderboard } from '../people/Leaderboard';
 import './Insights.css';
 
 /** §9.12 — a maximum of ten rows. */
-const LEADERBOARD_MAX = 10;
 
 /**
  * §9.12 — the stat row, the twelve-week activity chart, per-domain completion,
@@ -37,7 +39,6 @@ export function Insights() {
     () => workload(tasks, people).filter((row) => row.open > 0),
     [tasks, people],
   );
-  const board = useMemo(() => leaderboard(tasks, people), [tasks, people]);
 
   /*
     The two roles `tasks_read` lets through unconditionally. Read from the role
@@ -46,6 +47,19 @@ export function Insights() {
   */
   const role = session?.role;
   const seesEverything = role === 'super-admin' || role === 'faculty';
+
+  /*
+    Attendance is about people, not work, so it is shown only to those who
+    look after people: the core team, domain leads, and faculty. A member's
+    Insights does not carry their teammates' attendance rates.
+  */
+  const { domains: domainRows } = useClub();
+  const isLead = domainRows.some((domain) => domain.lead_user_id === session?.userId);
+  const seesAttendance = seesEverything || role === 'admin' || isLead;
+  const { meetings } = useMeetings();
+  const attendance = useMemo(() => attendanceSummary(meetings, DOMAIN_LABELS), [meetings]);
+  const [showAll, setShowAll] = useState(false);
+  const missing = attendance.people.filter((row) => row.missedInARow >= 2);
 
   return (
     <div className="insights">
@@ -127,44 +141,84 @@ export function Insights() {
           />
         </Card>
 
-        {/* Core team and faculty only (§9.12). Absent otherwise, not disabled. */}
-        {can('leaderboard.view') && (
+        {seesAttendance && attendance.meetings > 0 && (
           <Card
             surface="mint"
-            title="Leaderboard"
-            eyebrow="Tasks finished, all year"
-            className="insights__wide sleeve"
+            title="Attendance"
+            eyebrow={`${attendance.meetings} ${attendance.meetings === 1 ? 'meeting' : 'meetings'} taken · ${attendance.finalised} final`}
+            className="insights__wide"
           >
-            <ol className="insights__board" role="list">
-              {board.slice(0, LEADERBOARD_MAX).map((row, index) => (
-                <li className="insights__board-row" key={row.person.id}>
-                  {/* Rank 1 gets the flame tag; 2 and 3 get ink (§9.12). */}
-                  {index === 0 ? (
-                    <Tag flame>1</Tag>
-                  ) : index < 3 ? (
-                    <Tag ink>{index + 1}</Tag>
-                  ) : (
-                    <span className="insights__rank micro track-no">
-                      {String(index + 1).padStart(2, '0')}
+            <div className="insights__att-head">
+              <p className="display-1 tnum insights__att-rate">{attendance.rate}%</p>
+              <p className="body-sm insights__att-caption">
+                of people were there, across every meeting whose attendance was
+                taken. Excused does not count either way.
+              </p>
+            </div>
+
+            <BarChart
+              title="Attendance by domain"
+              max={100}
+              rows={attendance.byDomain.map((row) => ({
+                id: row.domain,
+                label: row.label,
+                value: row.rate,
+                domain: row.domain,
+                valueLabel: `${row.rate}%`,
+                atRisk: row.rate < 60,
+              }))}
+            />
+
+            {missing.length > 0 && (
+              <section className="insights__att-missing">
+                <h3 className="label">Missed their last two or more</h3>
+                <ul className="insights__att-list" role="list">
+                  {missing.map((row) => (
+                    <li key={row.person.id} className="insights__att-row">
+                      <Avatar
+                        size={24}
+                        name={row.person.name}
+                        initials={row.person.initials}
+                        src={row.person.avatar}
+                        channel={row.person.domain}
+                      />
+                      <span className="body-sm insights__board-name">{row.person.name}</span>
+                      <Tag state="blocked">{`${row.missedInARow} in a row`}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section className="insights__att-missing">
+              <h3 className="label">By person, lowest first</h3>
+              <ul className="insights__att-list" role="list">
+                {(showAll ? attendance.people : attendance.people.slice(0, 8)).map((row) => (
+                  <li key={row.person.id} className="insights__att-row">
+                    <Avatar
+                      size={24}
+                      name={row.person.name}
+                      initials={row.person.initials}
+                      src={row.person.avatar}
+                      channel={row.person.domain}
+                    />
+                    <span className="body-sm insights__board-name">{row.person.name}</span>
+                    <span className="micro tnum insights__board-count">
+                      {row.attended} of {row.counted} · {row.rate}%
                     </span>
-                  )}
-
-                  <Avatar
-                    size={24}
-                    name={row.person.name}
-                    initials={row.person.initials}
-                    channel={row.person.domain}
-                  />
-
-                  <span className="body-sm insights__board-name">{row.person.name}</span>
-                  <span className="micro tnum insights__board-count">
-                    {row.completed} done
-                  </span>
-                </li>
-              ))}
-            </ol>
+                  </li>
+                ))}
+              </ul>
+              {attendance.people.length > 8 && (
+                <button type="button" className="insights__att-more" onClick={() => setShowAll((value) => !value)}>
+                  {showAll ? 'Show fewer' : `Show all ${attendance.people.length}`}
+                </button>
+              )}
+            </section>
           </Card>
         )}
+
+        {can('leaderboard.view') && <Leaderboard className="insights__wide" />}
       </div>
     </div>
   );

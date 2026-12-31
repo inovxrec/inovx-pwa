@@ -62,3 +62,20 @@
 
 .insights__board-name { flex: 1; min-width: 0; color: var(--on-paper); }
 .insights__board-count { flex: none; color: var(--on-paper-mute); }
+
+/* ---------- ATTENDANCE ---------- */
+.insights__att-head { display: flex; align-items: baseline; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-4); }
+.insights__att-rate { color: var(--on-paper); line-height: 1; }
+.insights__att-caption { flex: 1; min-width: 200px; color: var(--on-paper-mute); }
+.insights__att-missing { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-5); }
+.insights__att-missing > .label { color: var(--on-paper-mute); }
+.insights__att-list { display: flex; flex-direction: column; list-style: none; }
+.insights__att-list > li + li { border-top: var(--b-hair) solid var(--paper-line); }
+.insights__att-row { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; }
+.insights__att-more {
+  align-self: flex-start;
+  color: var(--on-paper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-top: var(--s-2);
+}

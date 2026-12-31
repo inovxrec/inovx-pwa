@@ -11,6 +11,13 @@ import { useClub } from './ClubProvider';
 export interface Committee {
   /** The slug, which is what the URL carries. */
   id: string;
+  /**
+   * The row's uuid, which is what the database carries. `tasks.context_id` and
+   * `meetings.context_id` point at this, never at the slug — passing the slug
+   * there is a uuid cast error, and it was why no task could be raised for a
+   * committee.
+   */
+  rowId: string;
   name: string;
   members: Person[];
   /** Derived from the members — a committee spans whatever they span. */
@@ -76,6 +83,7 @@ export function useCommittees(): CommitteeContextValue {
 
       return {
         id: data.slug,
+        rowId: data.id,
         name: data.name,
         members,
         domains: domainsOf(members),

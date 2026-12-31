@@ -1,0 +1,943 @@
+/*
+  INOVX — DIWALI, 31 Oct – 14 Nov 2026.
+
+  An add-on, never a replacement. Every rule here is scoped to
+  :root[data-season='diwali'] (written by seasonal/season.ts), so the day the
+  attribute goes the base design is back exactly as it was. tokens.css is not
+  touched: the season's colours are its own `--dw-*` tokens, declared below,
+  and the only base tokens it borrows are the three ink grounds, which it
+  re-tints to the festival's midnight plum for as long as it runs.
+
+  Motion follows `data-festive`:
+    full   everything
+    lite   a small or data-saving phone — no sparkler, fewer lanterns, no twinkle
+    still  reduced motion — the colours and the still artwork, nothing moves
+*/
+
+:root[data-season='diwali'] {
+  /* Night: a navy so dark it reads as the base black with a cool cast. */
+  --dw-plum:       #070B18;
+  --dw-plum-up:    #0E1426;
+  --dw-plum-deep:  #04060E;
+  --dw-navy-glow:  #142046;
+  --dw-marigold:   #FFB400;
+  --dw-saffron:    #FF7A00;
+  --dw-magenta:    #FF2E88;
+  --dw-teal:       #00E5D4;
+  --dw-gold-hi:    #FFE9A8;
+  --dw-clay:       #B5532A;
+  --dw-clay-lo:    #6E2E14;
+  --dw-leaf:       #3FA35B;
+  --dw-gold-line:  rgba(255, 180, 0, 0.32);
+  --dw-chrome: linear-gradient(180deg,
+    #FFF8DF 0%, #FFE08A 34%, #C47A12 50%, #FFE9A8 60%, #FFB400 82%, #FF8A3D 100%);
+  --dw-glow: 0 0 6px rgba(255, 180, 0, 0.6), 0 0 18px rgba(255, 110, 30, 0.32);
+
+  /* The ground goes from black to a festival night. */
+  --ink:        var(--dw-plum);
+  --ink-raised: var(--dw-plum-up);
+  --ink-sunken: var(--dw-plum-deep);
+}
+
+/* After 6 PM IST the night deepens, and the lamps read brighter against it. */
+:root[data-season='diwali'][data-season-night] {
+  --ink:        #04070F;
+  --ink-raised: #0A1020;
+  --ink-sunken: #020408;
+  --dw-glow: 0 0 8px rgba(255, 180, 0, 0.8), 0 0 26px rgba(255, 110, 30, 0.45);
+}
+
+/* ---------- THE GROUND ---------- */
+
+/* A warm lamplit haze from the top of the screen. Fixed, painted once. */
+:root[data-season='diwali'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 50% at 50% -8%, rgba(255, 140, 30, 0.16), transparent 70%),
+    radial-gradient(70% 40% at 100% 100%, rgba(255, 46, 136, 0.08), transparent 70%);
+}
+
+/* A whisper of CRT scanline over the dark — static, so it costs one paint. */
+:root[data-season='diwali'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg,
+    rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+}
+
+/* ---------- THE TOP BAR: a string of festival lights ---------- */
+
+/*
+  A drooping wire with teardrop bulbs in four colours, hung just under the bar.
+  Two layers, so the bulbs can twinkle in turn: the string itself (with the
+  halos of every other bulb), and over it the halos of the rest, breathing.
+  Both are one background each — no element per bulb, nothing to lay out.
+*/
+:root[data-season='diwali'] .header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  height: 18px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='18' viewBox='0 0 96 18'%3E%3Cdefs%3E%3Cfilter id='b' x='-1' y='-1' width='3' height='3'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M0 1Q12 9 24 1T48 1T72 1T96 1' fill='none' stroke='%232A2F45' stroke-width='1.2'/%3E%3Ccircle cx='36' cy='11' r='6.5' fill='%23FF2E88' opacity='.55' filter='url(%23b)'/%3E%3Ccircle cx='84' cy='11' r='6.5' fill='%23FFE9A8' opacity='.55' filter='url(%23b)'/%3E%3Crect x='10.4' y='4.2' width='3.2' height='2.6' rx='.6' fill='%233A3F57'/%3E%3Cpath d='M12 6.6c2.3 0 3.3 2.3 3.3 4.2 0 2.4-1.5 4.2-3.3 4.2s-3.3-1.8-3.3-4.2c0-1.9 1-4.2 3.3-4.2z' fill='%23FFB400'/%3E%3Cpath d='M10.8 8.4c.4-.8 1-1.1 1.6-1.1' stroke='%23FFFFFF' stroke-opacity='.75' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3Crect x='34.4' y='4.2' width='3.2' height='2.6' rx='.6' fill='%233A3F57'/%3E%3Cpath d='M36 6.6c2.3 0 3.3 2.3 3.3 4.2 0 2.4-1.5 4.2-3.3 4.2s-3.3-1.8-3.3-4.2c0-1.9 1-4.2 3.3-4.2z' fill='%23FF2E88'/%3E%3Cpath d='M34.8 8.4c.4-.8 1-1.1 1.6-1.1' stroke='%23FFFFFF' stroke-opacity='.75' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3Crect x='58.4' y='4.2' width='3.2' height='2.6' rx='.6' fill='%233A3F57'/%3E%3Cpath d='M60 6.6c2.3 0 3.3 2.3 3.3 4.2 0 2.4-1.5 4.2-3.3 4.2s-3.3-1.8-3.3-4.2c0-1.9 1-4.2 3.3-4.2z' fill='%2300E5D4'/%3E%3Cpath d='M58.8 8.4c.4-.8 1-1.1 1.6-1.1' stroke='%23FFFFFF' stroke-opacity='.75' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3Crect x='82.4' y='4.2' width='3.2' height='2.6' rx='.6' fill='%233A3F57'/%3E%3Cpath d='M84 6.6c2.3 0 3.3 2.3 3.3 4.2 0 2.4-1.5 4.2-3.3 4.2s-3.3-1.8-3.3-4.2c0-1.9 1-4.2 3.3-4.2z' fill='%23FFE9A8'/%3E%3Cpath d='M82.8 8.4c.4-.8 1-1.1 1.6-1.1' stroke='%23FFFFFF' stroke-opacity='.75' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 96px 18px repeat-x;
+  transform-origin: 50% 0;
+}
+
+:root[data-season='diwali'] .header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  height: 18px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='18' viewBox='0 0 96 18'%3E%3Cdefs%3E%3Cfilter id='b' x='-1' y='-1' width='3' height='3'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='12' cy='11' r='6.5' fill='%23FFB400' opacity='.55' filter='url(%23b)'/%3E%3Ccircle cx='60' cy='11' r='6.5' fill='%2300E5D4' opacity='.55' filter='url(%23b)'/%3E%3C/svg%3E") 0 0 / 96px 18px repeat-x;
+  opacity: 0.9;
+}
+
+:root[data-season='diwali'][data-festive='full'] .header::before {
+  animation: dw-twinkle 1.6s ease-in-out infinite alternate;
+}
+
+/* The string draws itself across as the opening curtain lifts. */
+:root[data-season='diwali'][data-dw-arrive] .header::after,
+:root[data-season='diwali'][data-dw-arrive] .header::before {
+  animation: dw-draw 900ms var(--ease-out) both;
+}
+
+/* ---------- HEADLINES IN CHROME AND GOLD ---------- */
+
+:root[data-season='diwali'] .header__title,
+:root[data-season='diwali'] .board__title,
+:root[data-season='diwali'] .myday__greeting h2 {
+  background: var(--dw-chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+:root[data-season='diwali'] .board__title,
+:root[data-season='diwali'] .myday__greeting h2 {
+  filter: drop-shadow(0 0 10px rgba(255, 160, 40, 0.35));
+}
+
+/* ---------- BUTTONS: a neon tube that flickers on ---------- */
+
+:root[data-season='diwali'] .btn--brush .brush {
+  filter: drop-shadow(0 0 7px rgba(255, 150, 30, 0.55));
+}
+
+:root[data-season='diwali'] .btn--outline-light:not(:disabled):hover,
+:root[data-season='diwali'] .btn--outline-light:focus-visible,
+:root[data-season='diwali'] .btn--outline-light:not(:disabled):active {
+  border-color: var(--dw-marigold);
+  box-shadow: var(--dw-glow);
+}
+
+:root[data-season='diwali'][data-festive='full'] .btn--outline-light:not(:disabled):hover,
+:root[data-season='diwali'][data-festive='full'] .btn--outline-light:not(:disabled):active {
+  animation: dw-neon-on 420ms steps(1, end) 1;
+}
+
+/* ---------- SMALL THINGS ---------- */
+
+/* Every face wears a backstage-pass ring. */
+:root[data-season='diwali'] .avatar {
+  box-shadow: 0 0 0 1.5px var(--dw-marigold), 0 0 8px rgba(255, 46, 136, 0.4);
+}
+
+/* The unread dot is a ladoo. */
+:root[data-season='diwali'] .bottombar__dot {
+  width: 9px;
+  height: 9px;
+  top: -2px;
+  right: -4px;
+  background: radial-gradient(circle at 35% 30%, var(--dw-gold-hi), var(--dw-marigold) 55%, var(--dw-saffron));
+  box-shadow: 0 0 0 2px var(--ink-raised), 0 0 6px rgba(255, 180, 0, 0.75);
+}
+
+.dw-ladoo { fill: var(--dw-marigold); stroke: none; }
+
+/* A toast is a ticket stub: notched edges and a tear line. */
+:root[data-season='diwali'] .toast::before,
+:root[data-season='diwali'] .toast::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  transform: translateY(-50%);
+}
+
+:root[data-season='diwali'] .toast::before { left: -7px; }
+:root[data-season='diwali'] .toast::after  { right: -7px; }
+
+:root[data-season='diwali'] .toast__bar::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 12px;
+  border-left: 1.5px dashed var(--paper-line-2);
+}
+
+/* An empty screen gets a lamp lit beside its sticker. */
+:root[data-season='diwali'] .empty__sticker { position: relative; }
+
+:root[data-season='diwali'] .empty__sticker::after {
+  content: '';
+  position: absolute;
+  right: -14px;
+  bottom: -2px;
+  width: 30px;
+  height: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='11' fill='%23FFB400' opacity='.28'/%3E%3Cpath d='M20 4c3.6 5.4 5.4 9.4 2.6 13.2-1.4 1.8-3.8 1.8-5.2 0C14.6 13.4 16.4 9.4 20 4z' fill='%23FFB400'/%3E%3Cpath d='M20 10c1.6 2.6 2.2 4.6 1 6.2-.6.8-1.4.8-2 0-1.2-1.6-.6-3.6 1-6.2z' fill='%23FFE9A8'/%3E%3Cpath d='M3 21c5 1.6 29 1.6 34 0-1.6 9-8.6 14-17 14S4.6 30 3 21z' fill='%23B5532A'/%3E%3Cpath d='M3 21c5 1.6 29 1.6 34 0' stroke='%23FFE9A8' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 6px rgba(255, 160, 30, 0.7));
+}
+
+/* ---------- PULL TO REFRESH: an anar fountain ---------- */
+
+:root[data-season='diwali'] .ptr__disc {
+  position: relative;
+  background: radial-gradient(circle at 50% 75%, var(--dw-clay), var(--dw-clay-lo));
+  color: var(--dw-gold-hi);
+  box-shadow: 0 0 0 1.5px var(--dw-marigold), var(--dw-glow);
+}
+
+:root[data-season='diwali'] .ptr__disc::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 70%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--dw-gold-hi);
+  box-shadow:
+    -10px -8px 0 var(--dw-marigold), 9px -10px 0 var(--dw-gold-hi),
+    -4px -18px 0 var(--dw-magenta), 5px -22px 0 var(--dw-marigold),
+    -14px -20px 0 var(--dw-gold-hi), 14px -18px 0 var(--dw-teal),
+    0 -28px 0 var(--dw-gold-hi), -8px -30px 0 var(--dw-marigold), 9px -32px 0 var(--dw-magenta);
+  transform: translateX(-50%) scale(var(--ptr-progress));
+  transform-origin: 50% 100%;
+}
+
+:root[data-season='diwali'][data-festive='full'] .ptr--busy .ptr__disc::after,
+:root[data-season='diwali'][data-festive='lite'] .ptr--busy .ptr__disc::after {
+  animation: dw-fountain 520ms ease-out infinite;
+}
+
+/* ---------- STARTING UP: a cassette, reels turning ---------- */
+
+:root[data-season='diwali'] .app-booting {
+  position: relative;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='84' viewBox='0 0 132 84'%3E%3Crect x='1.5' y='1.5' width='129' height='81' rx='8' fill='%230E1426' stroke='%23FFB400' stroke-width='3'/%3E%3Crect x='12' y='10' width='108' height='42' rx='5' fill='%23FFE9A8'/%3E%3Crect x='32' y='21' width='68' height='20' rx='10' fill='%231A0B2E'/%3E%3Crect x='12' y='10' width='108' height='8' rx='3' fill='%23FF2E88'/%3E%3Cpath d='M34 60h64l-6 18H40z' fill='none' stroke='%23FFB400' stroke-width='2'/%3E%3C/svg%3E")
+      center / 132px 84px no-repeat,
+    var(--ink);
+}
+
+:root[data-season='diwali'] .app-booting::before,
+:root[data-season='diwali'] .app-booting::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 11px - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(var(--dw-marigold) 0 14%, transparent 14% 33%,
+    var(--dw-marigold) 33% 47%, transparent 47% 66%, var(--dw-marigold) 66% 80%, transparent 80%);
+  box-shadow: 0 0 0 2px var(--dw-gold-hi);
+}
+
+:root[data-season='diwali'] .app-booting::before { left: calc(50% - 18px - 7px); }
+:root[data-season='diwali'] .app-booting::after  { left: calc(50% + 18px - 7px); }
+
+:root[data-season='diwali']:not([data-festive='still']) .app-booting::before,
+:root[data-season='diwali']:not([data-festive='still']) .app-booting::after {
+  animation: dw-spin 1.1s linear infinite;
+}
+
+/* ---------- THE DIYA ---------- */
+
+.dw-diya { flex: none; overflow: visible; }
+.dw-diya__bowl { fill: var(--dw-clay); }
+.dw-diya__rim  { fill: none; stroke: var(--dw-gold-hi); stroke-width: 1.4; }
+.dw-diya__band { fill: none; stroke: var(--dw-marigold); stroke-width: 1.2; opacity: 0.75; }
+.dw-diya__halo { fill: var(--dw-marigold); opacity: 0.26; }
+.dw-diya__flame { fill: var(--dw-marigold); transform-box: fill-box; transform-origin: 50% 100%; }
+.dw-diya__core  { fill: var(--dw-gold-hi); transform-box: fill-box; transform-origin: 50% 100%; }
+
+.dw-diya:not(.dw-diya--lit) .dw-diya__bowl { fill: var(--dw-clay-lo); }
+.dw-diya:not(.dw-diya--lit) .dw-diya__rim  { stroke: var(--dw-clay); }
+.dw-diya:not(.dw-diya--lit) .dw-diya__band { opacity: 0.3; }
+
+:root[data-festive='full'] .dw-diya__flame,
+:root[data-festive='full'] .dw-diya__core {
+  animation: dw-flame 1.4s ease-in-out infinite alternate;
+}
+
+/* ---------- THE SKY CANVAS ---------- */
+
+.dw-sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 85;
+  pointer-events: none;
+}
+
+/* ---------- THE OPENING ---------- */
+
+.dw-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  overflow: hidden;
+  background: radial-gradient(70% 55% at 50% 45%, var(--dw-navy-glow) 0%, var(--dw-plum-deep) 70%);
+  cursor: pointer;
+  animation: dw-curtain 420ms ease-in 2300ms both;
+}
+
+.dw-intro__vhs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16%;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, transparent, rgba(0, 229, 212, 0.18), rgba(255, 46, 136, 0.18), transparent);
+  animation: dw-tracking 560ms linear both;
+}
+
+.dw-intro__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.dw-intro__diya {
+  animation: dw-ignite 700ms steps(1, end) 260ms both, dw-pop 500ms var(--ease-out) 260ms both;
+  filter: drop-shadow(0 0 14px rgba(255, 170, 40, 0.8));
+}
+
+.dw-intro__tube {
+  height: 3px;
+  width: min(36vw, 260px);
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--dw-magenta), var(--dw-marigold));
+  box-shadow: 0 0 8px rgba(255, 180, 0, 0.9), 0 0 22px rgba(255, 46, 136, 0.6);
+  animation: dw-draw 520ms var(--ease-out) 820ms both;
+}
+
+.dw-intro__tube--left  { transform-origin: 100% 50%; background: linear-gradient(270deg, var(--dw-marigold), var(--dw-magenta)); }
+.dw-intro__tube--right { transform-origin: 0 50%; }
+
+.dw-intro__live {
+  font-family: Anton, 'Arial Narrow', Impact, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--dw-teal);
+  text-shadow: 0 0 8px rgba(0, 229, 212, 0.85);
+  animation: dw-neon-on 520ms steps(1, end) 1150ms both;
+}
+
+.dw-intro__title {
+  font-family: Anton, 'Arial Narrow', Impact, sans-serif;
+  font-size: clamp(40px, 12vw, 76px);
+  line-height: 1;
+  text-transform: uppercase;
+  background: var(--dw-chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(255, 150, 30, 0.55));
+  animation: dw-slam 460ms var(--ease-out) 1350ms both;
+}
+
+.dw-intro__osd {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--s-4));
+  left: var(--s-4);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.85);
+  animation: dw-blink 1s steps(1, end) infinite;
+}
+
+/* ---------- THE HERO: a lamp-lit horizon ---------- */
+
+.dw-hero-wrap {
+  display: grid;
+  gap: var(--d-card-gap);
+}
+
+@media (min-width: 768px) {
+  .dw-hero-wrap { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+}
+
+.dw-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 200px;
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  background: linear-gradient(180deg,
+    #050916 0%, #0D1735 30%, #3A1854 50%, #A8296E 61%, #FF6A3D 68%, #0A1024 68.2%, #04070F 100%);
+  box-shadow: 0 0 0 1px var(--dw-gold-line);
+}
+
+.dw-hero__sun {
+  position: absolute;
+  z-index: -1;
+  left: 76%;
+  top: 68%;
+  width: clamp(110px, 30vw, 160px);
+  height: clamp(110px, 30vw, 160px);
+  border-radius: 50%;
+  /* Resting on the horizon, whole — its bottom edge on the line. */
+  transform: translate(-50%, -100%);
+  background: linear-gradient(180deg, #FFE27A 0%, #FF9A3D 55%, var(--dw-magenta) 100%);
+  /* The retro stripes stay low, so nothing cuts across the middle of it. */
+  -webkit-mask-image: linear-gradient(180deg, #000 0 66%, transparent 66% 69%, #000 69% 77%,
+    transparent 77% 81%, #000 81% 88%, transparent 88% 93%, #000 93%);
+  mask-image: linear-gradient(180deg, #000 0 66%, transparent 66% 69%, #000 69% 77%,
+    transparent 77% 81%, #000 81% 88%, transparent 88% 93%, #000 93%);
+  filter: drop-shadow(0 0 22px rgba(255, 120, 60, 0.55));
+}
+
+/* A grid floor running toward the horizon — the lines move, the floor does not. */
+.dw-hero__floor {
+  position: absolute;
+  z-index: -1;
+  left: -20%;
+  right: -20%;
+  top: 68%;
+  bottom: 0;
+  overflow: hidden;
+  perspective: 140px;
+  border-top: 2px solid var(--dw-marigold);
+  box-shadow: 0 -2px 14px rgba(255, 180, 0, 0.55);
+  background: linear-gradient(180deg, #0A1024, #03050C);
+}
+
+.dw-hero__floor::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 300%;
+  transform-origin: 50% 0;
+  transform: rotateX(62deg);
+  background-image:
+    linear-gradient(rgba(255, 46, 136, 0.75) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(255, 46, 136, 0.75) 1.5px, transparent 1.5px);
+  background-size: 30px 30px;
+}
+
+:root[data-festive='full'] .dw-hero__floor::before {
+  animation: dw-floor 1.4s linear infinite;
+}
+
+.dw-hero__horizon {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: calc(68% - 17px);
+  display: flex;
+  justify-content: space-around;
+  padding: 0 var(--s-6);
+}
+
+.dw-hero__horizon .dw-diya { filter: drop-shadow(0 0 6px rgba(255, 170, 40, 0.9)); }
+
+/* Sky lanterns, rising slowly. */
+.dw-hero__lanterns i {
+  position: absolute;
+  z-index: -1;
+  bottom: 30%;
+  width: 9px;
+  height: 12px;
+  border-radius: 3px 3px 4px 4px;
+  background: linear-gradient(180deg, var(--dw-gold-hi), var(--dw-marigold) 45%, var(--dw-saffron));
+  box-shadow: 0 0 10px rgba(255, 170, 40, 0.85);
+  opacity: 0;
+}
+
+.dw-hero__lanterns i:nth-child(1) { left: 12%; --drift: 14px;  animation-delay: 0s; }
+.dw-hero__lanterns i:nth-child(2) { left: 30%; --drift: -10px; animation-delay: 2.6s; transform: scale(0.8); }
+.dw-hero__lanterns i:nth-child(3) { left: 74%; --drift: 12px;  animation-delay: 5.1s; }
+.dw-hero__lanterns i:nth-child(4) { left: 88%; --drift: -16px; animation-delay: 7.4s; transform: scale(0.7); }
+.dw-hero__lanterns i:nth-child(5) { left: 47%; --drift: 8px;   animation-delay: 9.8s; transform: scale(0.6); }
+
+:root[data-festive='full'] .dw-hero__lanterns i,
+:root[data-festive='lite'] .dw-hero__lanterns i:nth-child(-n + 2) {
+  animation-name: dw-lantern;
+  animation-duration: 12s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Still: the lanterns hang where they are. */
+:root[data-festive='still'] .dw-hero__lanterns i { opacity: 0.85; bottom: 62%; }
+
+/* Fireworks over the horizon, on Deepavali day and every evening. */
+.dw-hero__fireworks i {
+  position: absolute;
+  z-index: -1;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow:
+    0 -26px 0 var(--fw), 18px -18px 0 var(--fw), 26px 0 0 var(--fw), 18px 18px 0 var(--fw),
+    0 26px 0 var(--fw), -18px 18px 0 var(--fw), -26px 0 0 var(--fw), -18px -18px 0 var(--fw),
+    0 -14px 0 var(--dw-gold-hi), 14px 0 0 var(--dw-gold-hi), 0 14px 0 var(--dw-gold-hi), -14px 0 0 var(--dw-gold-hi);
+}
+
+.dw-hero__fireworks i:nth-child(1) { left: 22%; top: 20%; --fw: var(--dw-magenta); animation-delay: 0.2s; }
+.dw-hero__fireworks i:nth-child(2) { left: 80%; top: 14%; --fw: var(--dw-teal);    animation-delay: 1.3s; }
+.dw-hero__fireworks i:nth-child(3) { left: 62%; top: 30%; --fw: var(--dw-marigold); animation-delay: 2.4s; }
+
+:root[data-festive='full'][data-season-day] .dw-hero__fireworks i,
+:root[data-festive='full'][data-season-night] .dw-hero__fireworks i {
+  animation: dw-burst 3.3s ease-out infinite;
+}
+
+.dw-hero__copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+
+.dw-hero__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: var(--r-pill);
+  background: rgba(4, 6, 14, 0.62);
+  box-shadow: 0 0 0 1px var(--dw-gold-line);
+  color: var(--dw-gold-hi);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.dw-hero__title {
+  font-family: Anton, 'Arial Narrow', Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(30px, 8.5vw, 46px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  background: var(--dw-chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(4, 6, 14, 0.7)) drop-shadow(0 0 12px rgba(255, 150, 30, 0.45));
+}
+
+.dw-hero__sub {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--dw-gold-hi);
+}
+
+/* ---------- THE RANGOLI ---------- */
+
+.dw-rangoli {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--r-xl);
+  background: radial-gradient(90% 90% at 30% 30%, var(--dw-navy-glow), var(--ink-raised));
+  box-shadow: 0 0 0 1px var(--dw-gold-line);
+  color: var(--on-ink);
+}
+
+@media (min-width: 768px) {
+  .dw-rangoli { flex-direction: column; align-items: stretch; }
+}
+
+.dw-rangoli__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  width: 150px;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .dw-rangoli__figure { width: auto; }
+}
+
+.dw-rangoli__disc {
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 1;
+  will-change: transform;
+}
+
+/* The whole record turns, label and all — one composited layer, no repaint. */
+:root[data-festive='full'] .dw-rangoli__disc { animation: dw-spin 40s linear infinite; }
+:root[data-festive='lite'] .dw-rangoli__disc { animation: dw-spin 80s linear infinite; }
+
+.dw-rangoli__vinyl  { fill: #03050C; }
+.dw-rangoli__groove { fill: none; stroke: rgba(255, 233, 168, 0.08); stroke-width: 1; }
+.dw-rangoli__label  { fill: var(--dw-marigold); }
+.dw-rangoli__hole   { fill: #03050C; }
+
+.dw-rangoli__label-top {
+  font-family: Anton, 'Arial Narrow', Impact, sans-serif;
+  font-size: 11px;
+  fill: var(--dw-plum);
+  letter-spacing: 0.08em;
+}
+
+.dw-rangoli__label-sub {
+  font-size: 5.4px;
+  font-weight: 700;
+  fill: var(--dw-plum);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dw-petal {
+  fill: none;
+  stroke: var(--petal);
+  stroke-width: 0.9;
+  opacity: 0.28;
+}
+
+.dw-petal--lit {
+  fill: var(--petal);
+  stroke: var(--dw-gold-hi);
+  stroke-width: 0.5;
+  opacity: 1;
+}
+
+:root[data-festive='full'] .dw-petal--lit,
+:root[data-festive='lite'] .dw-petal--lit {
+  animation: dw-petal-in 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 9ms);
+}
+
+.dw-rangoli__caption {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--on-ink-mute);
+}
+
+.dw-rangoli__caption strong {
+  font-family: Inter, system-ui, sans-serif;
+  font-style: normal;
+  color: var(--dw-gold-hi);
+}
+
+.dw-rangoli__legend {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .dw-rangoli__legend { grid-template-columns: 1fr 1fr; column-gap: var(--s-4); }
+}
+
+.dw-rangoli__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 13px;
+}
+
+.dw-rangoli__swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 233, 168, 0.35);
+}
+
+.dw-rangoli__name { flex: 1; min-width: 0; color: var(--on-ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-rangoli__count { color: var(--on-ink); font-weight: 600; }
+
+/* ---------- BOARDS: a toran, and a lamp shelf on Done ---------- */
+
+.dw-toran {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--s-1);
+}
+
+.dw-toran__string {
+  height: 22px;
+  margin: 0 calc(var(--s-1) * -1);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='22'%3E%3Cpath d='M0 3 Q14 9 28 3' stroke='%23FFE9A8' stroke-width='1' fill='none' opacity='.7'/%3E%3Cpath d='M4 5 L7 15 L10 5Z' fill='%233FA35B'/%3E%3Ccircle cx='17' cy='12' r='5' fill='%23FFB400'/%3E%3Ccircle cx='17' cy='12' r='2.2' fill='%23FF7A00'/%3E%3C/svg%3E") 0 0 / 28px 22px repeat-x;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.dw-toran__line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--dw-gold-hi);
+}
+
+.dw-shelf {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  margin-left: auto;
+}
+
+.dw-shelf .dw-diya--lit { filter: drop-shadow(0 0 3px rgba(255, 170, 40, 0.9)); }
+
+.dw-shelf__more {
+  margin-left: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dw-marigold);
+}
+
+/* ---------- DEEPAVALI DAY: the ticket ---------- */
+
+.dw-ticket-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: rgba(2, 4, 9, 0.76);
+  animation: dw-fade 260ms ease-out both;
+}
+
+.dw-ticket {
+  display: flex;
+  width: min(100%, 380px);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--dw-marigold), 0 0 40px rgba(255, 150, 30, 0.45);
+  animation: dw-slam 420ms var(--ease-out) both;
+}
+
+.dw-ticket__stub {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  background: var(--dw-marigold);
+  border-right: 2px dashed var(--dw-plum);
+}
+
+.dw-ticket__stub span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: Anton, 'Arial Narrow', Impact, sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dw-plum);
+}
+
+.dw-ticket__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  flex: 1;
+  min-width: 0;
+  padding: var(--s-5) var(--s-5) var(--s-4);
+  background: radial-gradient(120% 80% at 100% 0%, rgba(255, 180, 0, 0.22), transparent 60%), var(--paper);
+}
+
+.dw-ticket__tamil {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--dw-clay);
+}
+
+.dw-ticket__name {
+  font-family: Anton, 'Arial Narrow', Impact, sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--on-paper);
+}
+
+.dw-ticket__meta {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--s-4);
+  padding-top: var(--s-2);
+  border-top: 1.5px dashed var(--paper-line-2);
+  width: 100%;
+}
+
+.dw-ticket__meta dt {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--on-paper-mute);
+}
+
+.dw-ticket__meta dd { font-weight: 600; color: var(--on-paper); }
+
+.dw-ticket__go {
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--dw-plum);
+  color: var(--dw-gold-hi);
+  font-family: Anton, 'Arial Narrow', Impact, sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: var(--dw-glow);
+}
+
+/* ---------- STILL MEANS STILL ---------- */
+
+:root[data-festive='still'] .dw-intro,
+:root[data-festive='still'] .dw-ticket,
+:root[data-festive='still'] .dw-ticket-scrim,
+:root[data-festive='still'] .dw-petal--lit { animation: none; }
+
+/* ---------- KEYFRAMES ---------- */
+
+@keyframes dw-flame {
+  from { transform: scale(0.94, 0.9) skewX(-2deg); }
+  to   { transform: scale(1.04, 1.08) skewX(2deg); }
+}
+
+@keyframes dw-twinkle {
+  from { opacity: 0.15; }
+  to   { opacity: 1; }
+}
+
+@keyframes dw-draw {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes dw-neon-on {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  32%  { opacity: 0.25; }
+  48%  { opacity: 1; }
+  60%  { opacity: 0.5; }
+  72%, 100% { opacity: 1; }
+}
+
+@keyframes dw-ignite {
+  0%   { opacity: 0.25; }
+  25%  { opacity: 1; }
+  40%  { opacity: 0.4; }
+  60%, 100% { opacity: 1; }
+}
+
+@keyframes dw-pop {
+  from { transform: scale(0.7); }
+  to   { transform: scale(1); }
+}
+
+@keyframes dw-slam {
+  from { opacity: 0; transform: scale(1.3); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes dw-tracking {
+  from { transform: translateY(-120%); }
+  to   { transform: translateY(720%); }
+}
+
+@keyframes dw-curtain {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes dw-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes dw-fade {
+  from { opacity: 0; }
+}
+
+@keyframes dw-floor {
+  from { transform: rotateX(62deg) translateY(0); }
+  to   { transform: rotateX(62deg) translateY(30px); }
+}
+
+@keyframes dw-lantern {
+  0%   { opacity: 0; translate: 0 0; }
+  12%  { opacity: 0.95; }
+  80%  { opacity: 0.8; }
+  100% { opacity: 0; translate: var(--drift) -150px; }
+}
+
+@keyframes dw-burst {
+  0%   { opacity: 0; transform: scale(0.2); }
+  10%  { opacity: 1; }
+  40%  { opacity: 0; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+@keyframes dw-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dw-petal-in {
+  from { opacity: 0; }
+}
+
+@keyframes dw-fountain {
+  0%   { opacity: 0.4; transform: translateX(-50%) scale(0.6); }
+  60%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.15) translateY(-4px); }
+}

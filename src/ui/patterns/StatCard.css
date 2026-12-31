@@ -39,5 +39,5 @@
 
 /* Over threshold (§9.5.1). The tile also reads as red in its sparkline, and the
    caption still names what it counts, so the border is not the only signal. */
-.stat--risk { border-color: var(--st-blocked); }
-.stat--risk .stat__value { color: var(--st-blocked); }
+.stat--risk { border-color: var(--st-blocked-text); }
+.stat--risk .stat__value { color: var(--st-blocked-text); }

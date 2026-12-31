@@ -11,6 +11,8 @@ import type { TaskContext as MapContext } from '../lib/db/map';
 import { STATE_LABELS, type Domain, type Person, type Task, type TaskState } from '../lib/tasks';
 import { useAuth } from './authStore';
 import { useClub } from './ClubProvider';
+import { onRefresh } from '../lib/refresh';
+import { celebrate } from '../lib/celebrate';
 
 /**
  * The task layer every screen reads.
@@ -89,7 +91,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   /** Ids the mappers need to turn a task's context into a board. */
   const mapContext = useMemo<MapContext>(() => {
     const domainMap = new Map(domains.map((row) => [row.id, { slug: row.slug, name: row.name }]));
-    const committeeMap = new Map(committees.map((c) => [c.id, c.name]));
+    // Keyed by uuid, because that is what a task row's context_id holds.
+    const committeeMap = new Map(committees.map((c) => [c.rowId, c.name]));
     return { domains: domainMap, committees: committeeMap };
   }, [domains, committees]);
 
@@ -110,6 +113,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void load();
+    // Pull-to-refresh asks every mounted store to reload (lib/refresh.ts).
+    return onRefresh(load);
   }, [load]);
 
   const patch = useCallback((id: string, apply: (task: Task) => Task) => {
@@ -140,7 +145,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
             title: input.title,
             description: input.description,
             contextType: committee ? 'committee' : 'domain',
-            contextId: committee?.id ?? domainId ?? '',
+            contextId: committee?.rowId ?? domainId ?? '',
             domainId,
             priority: input.priority,
             due: input.due,
@@ -172,7 +177,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
   const setState = useCallback(
     (id: string, state: TaskState) => {
-      const previous = tasks.find((t) => t.id === id)?.state;
+      const moving = tasks.find((t) => t.id === id);
+      const previous = moving?.state;
 
       // Local first — the swipe has to move the row now, not after a round trip.
       patch(id, (task) => ({
@@ -186,6 +192,11 @@ export function TaskProvider({ children }: { children: ReactNode }) {
 
       void updateTaskStatus(id, state)
         .then(() => {
+          // Finished, and the server agreed. Only then — a refused move must
+          // not have been celebrated.
+          if (state === 'done' && previous !== 'done') {
+            celebrate(null, moving ? `--dom-${moving.domain}` : undefined);
+          }
           // The history is the point of the log; write it once the move sticks.
           if (!tenureId) return;
           return insertActivity({

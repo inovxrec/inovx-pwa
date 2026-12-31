@@ -3,6 +3,8 @@ import { cn } from '../../lib/cn';
 import { STATE_LABELS, type Task, type TaskState } from '../../lib/tasks';
 import { IconChevronDown } from '../../ui/icons';
 import { TaskCard } from '../../ui/patterns';
+import { LampShelf, useStateLabel } from '../../seasonal/diwali/BoardBits';
+import { finishedThisWeek } from '../../seasonal/lamps';
 
 export interface BoardListProps {
   byState: Record<TaskState, Task[]>;
@@ -24,6 +26,7 @@ export function BoardList({
   byState, columns, flashed, onOpen, onChangeState,
 }: BoardListProps) {
   const [collapsed, setCollapsed] = useState<TaskState[]>([]);
+  const label = useStateLabel();
 
   function toggle(state: TaskState) {
     setCollapsed((current) =>
@@ -51,7 +54,13 @@ export function BoardList({
                 style={{ '--state': `var(--st-${state})` } as React.CSSProperties}
               >
                 <span className="board__group-dot" aria-hidden="true" />
-                <span className="board__group-name display-4">{STATE_LABELS[state]}</span>
+                <span className="board__group-name display-4">
+                  {label(state)}
+                  {label(state) !== STATE_LABELS[state] && (
+                    <span className="sr-only"> ({STATE_LABELS[state]})</span>
+                  )}
+                </span>
+                {state === 'done' && <LampShelf count={finishedThisWeek(tasks).length} />}
                 <span className="board__group-count tnum micro">{tasks.length}</span>
                 <span
                   className={cn('board__group-chevron', isCollapsed && 'board__group-chevron--closed')}

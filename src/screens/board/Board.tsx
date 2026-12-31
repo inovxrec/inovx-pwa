@@ -21,13 +21,31 @@ import { Select } from '../../ui/primitives/Select';
 import { Tag } from '../../ui/primitives/Tag';
 import { AvatarStack } from '../../ui/primitives/AvatarStack';
 import { Card, EmptyState, SearchBar } from '../../ui/patterns';
-import { StickerClipboard } from '../../ui/stickers';
+import {
+  StickerBell, StickerCalendar, StickerClipboard, StickerPin, StickerRocket, StickerTrophy,
+} from '../../ui/stickers';
+import { EventsBanner } from './EventsBanner';
 import { StateSheet } from '../my-day/StateSheet';
 import { BoardKanban } from './BoardKanban';
 import { BoardList } from './BoardList';
 import { NewCommittee } from './NewCommittee';
+import { BoardToran } from '../../seasonal/diwali/BoardBits';
 import { NewTask } from './NewTask';
 import './Board.css';
+
+/*
+  Each domain's emblem, so a board says whose it is before anyone reads the
+  title. Picked for what the domain does: Technical builds, Management plans,
+  Events schedules, Media & PR announces, Design pins things up.
+*/
+const DOMAIN_STICKER: Record<Domain, typeof StickerRocket> = {
+  technical: StickerRocket,
+  management: StickerClipboard,
+  events: StickerCalendar,
+  media: StickerBell,
+  design: StickerPin,
+  core: StickerTrophy,
+};
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -216,9 +234,27 @@ export function Board() {
   const morphingId = searchParams.get(TASK_PARAM) ?? undefined;
   const title = committee ? committee.name : domainBoard ? domainBoard.name : 'All boards';
 
+  // The board's own colour: its domain's, a committee's first domain's, or none.
+  const accentDomain: Domain | undefined = committee ? committee.domains[0] : domainBoard?.domain;
+  const Emblem = accentDomain ? DOMAIN_STICKER[accentDomain] : null;
+
   return (
-    <div className="board">
+    <div
+      className={`board${accentDomain ? ' board--domain' : ''}`}
+      style={accentDomain ? ({ '--board-accent': `var(--dom-${accentDomain})` } as React.CSSProperties) : undefined}
+    >
       <header className="board__head">
+        <BoardToran domain={accentDomain} committee={Boolean(committee)} />
+        {/*
+          A domain board wears its colour: a band behind the title and its
+          emblem in the corner, so Design never looks like Technical at a
+          glance. The all-boards view stays plain — no one domain owns it.
+        */}
+        {Emblem && (
+          <span className="board__emblem" aria-hidden="true">
+            <Emblem size="hero" />
+          </span>
+        )}
         <div className="board__title-row">
           <h2 className="display-2 board__title title-reveal">{title}</h2>
 
@@ -230,7 +266,7 @@ export function Board() {
               ))}
               <AvatarStack
                 people={committee.members.map((p) => ({
-                  name: p.name, initials: p.initials, channel: p.domain,
+                  name: p.name, initials: p.initials, channel: p.domain, src: p.avatar,
                 }))}
               />
               {/*
@@ -327,6 +363,8 @@ export function Board() {
           )}
         </div>
       </header>
+
+      <EventsBanner />
 
       {visible.length === 0 ? (
         <Card className="board__empty">

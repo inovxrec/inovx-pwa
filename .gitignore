@@ -32,3 +32,6 @@ supabase/.env
 # handed out and deleted. Never committed.
 roster-passwords.csv
 *-passwords.csv
+
+# Issued credentials. Never commit these.
+faculty-passwords.csv

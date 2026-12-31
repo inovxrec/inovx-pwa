@@ -21,6 +21,7 @@ import { Card, EmptyState, StatCard, DomainStrip, TaskCard } from '../../ui/patt
 import { Sheet } from '../../ui/patterns/Sheet';
 import { StickerCoffee } from '../../ui/stickers';
 import { NewTask } from '../board/NewTask';
+import { SeasonHero } from '../../seasonal/SeasonHero';
 import './CommandDeck.css';
 
 /** Past this many days waiting, the approval chip turns blocked (§9.5.3). */
@@ -248,6 +249,7 @@ export function CommandDeck() {
               size={24}
               name={member.name}
               initials={member.initials}
+              src={member.avatar}
               channel={member.domain}
             />
             <span className="body-sm deck__list-name">{member.name}</span>
@@ -277,6 +279,8 @@ export function CommandDeck() {
           </Button>
         </div>
       )}
+
+      <SeasonHero />
 
       {statRow}
 

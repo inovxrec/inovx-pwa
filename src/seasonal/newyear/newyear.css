@@ -1,0 +1,239 @@
+/*
+  INOVX — THE NEW YEAR (27 Dec 2026 – 7 Jan 2027).
+
+  The club website's look: a warm near-black ground, headlines in mint, and a
+  turntable drawn in code text. The same contract as the other seasons:
+  everything is scoped to `data-season`, tokens.css is not touched, and the only
+  base tokens borrowed are the ink grounds.
+*/
+
+:root:is([data-season='newyear-eve'], [data-season='newyear']) {
+  --ink:        #0D0B0A;
+  --ink-raised: #171311;
+  --ink-sunken: #080706;
+
+  --ny-cream: #F2EDE3;
+  --ny-mint:  #C9E8CB;
+  --ny-amber: #F0A04B;
+  --ny-red:   #FF5C50;
+  --ny-blue:  #7AA4FF;
+  --ny-pink:  #EE82BE;
+  --ny-line:  rgba(242, 237, 227, 0.16);
+  --ny-pour:  linear-gradient(180deg, #DEF3DE 10%, #68A070 95%);
+  --ny-face:  Anton, 'Arial Narrow', Impact, sans-serif;
+}
+
+:root:is([data-season='newyear-eve'], [data-season='newyear']) :is(.board__title, .myday__greeting h2) {
+  background: var(--ny-pour);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Starting up: a record, turning. */
+:root:is([data-season='newyear-eve'], [data-season='newyear']) .app-booting { position: relative; }
+
+:root:is([data-season='newyear-eve'], [data-season='newyear']) .app-booting::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #0D0B0A 0 4px, #E8673F 5px 15px, transparent 16px),
+    repeating-radial-gradient(circle, transparent 0 3px, rgba(0, 0, 0, 0.45) 3px 4px),
+    conic-gradient(#2A2420, #A89A86 12%, #2A2420 25% 50%, #A89A86 62%, #2A2420 75%);
+}
+
+:root:is([data-season='newyear-eve'], [data-season='newyear']):not([data-festive='still']) .app-booting::before {
+  animation: ny-turn 1.8s linear infinite;
+}
+
+@keyframes ny-turn { to { transform: rotate(1turn); } }
+
+.ny-deck { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- THE HERO ---------- */
+
+.ny-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: 208px;
+  border-radius: var(--r-xl);
+  background: #0D0B0A;
+  box-shadow: 0 0 0 1px var(--ny-line);
+}
+
+.ny-hero .ny-deck { z-index: -2; }
+
+/* Quiets the text behind the words. */
+.ny-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(13, 11, 10, 0.9) 0 36%, rgba(13, 11, 10, 0) 72%);
+}
+
+.ny-hero__copy { padding: var(--s-5); display: grid; gap: var(--s-3); }
+
+.ny-hero__title {
+  max-width: 9ch;
+  font-family: var(--ny-face);
+  font-weight: 400;
+  font-size: clamp(32px, 9vw, 52px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ny-cream);
+}
+
+.ny-hero__year {
+  font-family: var(--ny-face);
+  font-size: clamp(72px, 21vw, 120px);
+  line-height: 0.95;
+  background: var(--ny-pour);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ny-hero__year + .ny-hero__title { max-width: none; font-size: clamp(22px, 6vw, 32px); }
+
+.ny-count { display: flex; gap: var(--s-4); }
+.ny-count div { display: grid; min-width: 32px; }
+.ny-count dd { font-family: var(--ny-face); font-size: 26px; line-height: 1.1; color: var(--ny-mint); }
+.ny-count dt { font-size: 12px; color: var(--on-ink-mute); }
+
+/* ---------- BESIDE IT ---------- */
+
+.ny-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  background: var(--ink-raised);
+  box-shadow: 0 0 0 1px var(--ny-line);
+  color: var(--on-ink);
+}
+
+.ny-panel__title { font-size: 14px; font-weight: 600; color: var(--on-ink); }
+.ny-panel__lead { font-family: var(--ny-face); font-size: 24px; line-height: 1.12; color: var(--ny-mint); overflow-wrap: anywhere; }
+.ny-panel__lead--open { font-size: 20px; color: var(--ny-cream); }
+.ny-panel__note { font-size: 13px; color: var(--on-ink-mute); }
+.ny-panel__note strong { color: var(--on-ink); }
+.ny-panel__note--end { margin-top: auto; }
+
+.ny-levels { display: flex; gap: var(--s-2); margin-top: auto; }
+.ny-levels li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
+.ny-levels__bars { display: flex; flex-direction: column-reverse; gap: 2px; width: 100%; max-width: 36px; }
+.ny-levels__bars i { height: 7px; background: rgba(242, 237, 227, 0.1); }
+.ny-levels__bars i[data-lit] { background: var(--tone); }
+.ny-levels__count { font-size: 14px; font-weight: 700; }
+.ny-levels__name {
+  max-width: 100%;
+  position: relative;
+  font-size: 11px;
+  color: var(--on-ink-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- ACROSS A BOARD: the website's waveform ---------- */
+
+.ny-wave { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-2); }
+.ny-wave__bars { display: flex; align-items: center; gap: 2px; height: 20px; }
+.ny-wave__bars i { width: 3px; background: var(--ny-mint); }
+.ny-wave__line { font-size: 13px; color: var(--on-ink-mute); }
+
+/* The Done column's shelf of stars, one per task finished this week. */
+.wn-shelf .wn-shelf__star--lit { background: var(--ny-amber, var(--wn-gold)); filter: none; }
+.wn-shelf .wn-shelf__more { color: var(--ny-amber, var(--wn-gold)); }
+
+/* ---------- FULL SCREEN: the opening, and midnight ---------- */
+
+.ny-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 17vh;
+  background: #0D0B0A;
+  cursor: pointer;
+}
+
+.ny-screen--opening { animation: ny-away 380ms ease-in 2500ms both; }
+@keyframes ny-away { to { opacity: 0; } }
+
+.ny-screen .ny-deck, .ny-card__art .ny-deck { z-index: -1; }
+
+.ny-screen__year {
+  font-family: var(--ny-face);
+  font-size: clamp(72px, min(40vw, 30vh), 300px);
+  line-height: 1;
+  color: var(--ny-cream);
+}
+
+.ny-screen__year--mint {
+  background: var(--ny-pour);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ny-screen__line {
+  font-family: var(--ny-face);
+  font-size: clamp(22px, min(8vw, 7vh), 56px);
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--ny-cream);
+}
+
+/* ---------- 1 JANUARY'S CARD ---------- */
+
+.ny-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: rgba(8, 7, 6, 0.8);
+}
+
+.ny-card {
+  width: min(100%, 360px);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--ink-raised);
+  box-shadow: 0 0 0 1px var(--ny-line);
+}
+
+.ny-card__art { position: relative; isolation: isolate; height: 270px; text-align: center; }
+.ny-card__art .ny-screen__year { font-size: 128px; padding-top: 8px; }
+.ny-card__body { display: grid; gap: var(--s-3); padding: var(--s-5); }
+.ny-card__title { font-family: var(--ny-face); font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--ny-cream); overflow-wrap: anywhere; }
+.ny-card__line { font-size: 15px; line-height: 1.5; color: var(--on-ink); }
+
+.ny-card__go {
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--ny-amber);
+  color: #0D0B0A;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ny-card__go:focus-visible { outline: 2px solid var(--ny-cream); outline-offset: 2px; }

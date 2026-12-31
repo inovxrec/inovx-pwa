@@ -26,14 +26,13 @@ export type PermissionKey =
   | 'admin.audit'
   | 'export.csv';
 
-const MEMBER: PermissionKey[] = ['board.view', 'meetings.view'];
+const MEMBER: PermissionKey[] = ['board.view', 'meetings.view', 'leaderboard.view'];
 
 const ADMIN: PermissionKey[] = [
   ...MEMBER,
   'task.assign',
   'approvals.review',
   'analytics.view',
-  'leaderboard.view',
   'admin.approvals',
   'admin.occasions',
   'admin.recurring',

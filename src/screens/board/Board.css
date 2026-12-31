@@ -176,3 +176,43 @@
   from { opacity: 0; }
   to   { opacity: 1; }
 }
+
+/* ---------- DOMAIN IDENTITY ---------- */
+/*
+  On a domain (or committee) board the header becomes a band in that domain's
+  colour, fading into the ink, with the domain's sticker large and cropped in
+  the corner. Kept behind the controls and low in contrast: identity, not
+  decoration competing with the work.
+*/
+.board--domain .board__head {
+  position: relative;
+  padding: var(--s-5) var(--s-4) var(--s-4);
+  margin: 0 calc(var(--s-1) * -1);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(120% 140% at 0% 0%,
+      color-mix(in srgb, var(--board-accent) 34%, transparent) 0%,
+      color-mix(in srgb, var(--board-accent) 10%, transparent) 55%,
+      transparent 100%),
+    var(--ink-raised);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.board__emblem {
+  position: absolute;
+  right: -18px;
+  top: -22px;
+  z-index: -1;
+  color: var(--board-accent);
+  opacity: 0.22;
+  transform: rotate(10deg);
+  pointer-events: none;
+}
+
+/* The rule under the title grows into a proper stroke on a domain board. */
+.board--domain .board__rule { width: 96px; height: 5px; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .board--domain .board__head { background: var(--ink-raised); }
+}

@@ -197,6 +197,7 @@ export function AdminPermissions() {
                 size={32}
                 name={each.name}
                 initials={each.initials}
+                src={each.avatar}
                 channel={each.domain}
               />
               <span className="perm__member-body">

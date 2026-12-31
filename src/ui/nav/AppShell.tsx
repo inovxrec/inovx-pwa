@@ -1,9 +1,9 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Outlet, useLocation, useMatches } from 'react-router-dom';
 import { useAuth } from '../../store/authStore';
 import { useIsDesktop } from '../../hooks/useBreakpoint';
 import { useHideOnScroll } from '../../hooks/useHideOnScroll';
-import { useOnlineStatus } from '../../hooks/useOnlineStatus';
+import { offlineSinceLabel, useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { usePermissionCheck } from '../../hooks/usePermission';
 import { useUnreadCount } from '../../hooks/useUnreadCount';
 import { splitForBottomBar, visibleNavItems } from '../../lib/navConfig';
@@ -13,6 +13,9 @@ import { Header } from './Header';
 import { MoreSheet } from './MoreSheet';
 import { OfflineBanner } from './OfflineBanner';
 import { PageTransition } from './PageTransition';
+import { SearchPalette } from './SearchPalette';
+import { PullToRefresh } from './PullToRefresh';
+import { useSeason } from '../../seasonal/useSeason';
 /*
   Fetched when a task is first opened, not before.
 
@@ -23,6 +26,19 @@ import { PageTransition } from './PageTransition';
 */
 const TaskDrawer = lazy(() =>
   import('../../screens/task/TaskDetail').then((m) => ({ default: m.TaskDrawer })),
+);
+/*
+  The festival's overlays — opening, fireworks, sparkler, the Deepavali ticket.
+  Fetched only while the season is on.
+*/
+const DiwaliLayer = lazy(() =>
+  import('../../seasonal/diwali/DiwaliLayer').then((m) => ({ default: m.DiwaliLayer })),
+);
+const NewYearLayer = lazy(() =>
+  import('../../seasonal/newyear/NewYearLayer').then((m) => ({ default: m.NewYearLayer })),
+);
+const WinterLayer = lazy(() =>
+  import('../../seasonal/winter/WinterLayer').then((m) => ({ default: m.WinterLayer })),
 );
 import './AppShell.css';
 
@@ -47,7 +63,23 @@ export function AppShell() {
   const isDesktop = useIsDesktop();
   const online = useOnlineStatus();
   const headerVisible = useHideOnScroll();
+  const { season, level, date } = useSeason();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+
+  // ⌘K / Ctrl+K opens search from anywhere in the app.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      // A screen with its own search bar (People) claims the shortcut first.
+      if (event.defaultPrevented) return;
+      if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setSearching(true);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const { pathname } = useLocation();
   const matches = useMatches();
 
@@ -90,10 +122,27 @@ export function AppShell() {
           showBack={handle.back}
           showLogo={!isDesktop}
           visible={headerVisible}
-          onSearch={() => {}}
+          onSearch={() => setSearching(true)}
         />
 
-        {!online && <OfflineBanner lastSyncedAt="14:02" />}
+        {!online && <OfflineBanner offlineSince={offlineSinceLabel()} />}
+        {searching && <SearchPalette onClose={() => setSearching(false)} />}
+        {!isDesktop && <PullToRefresh />}
+        {season === 'diwali' && (
+          <Suspense fallback={null}>
+            <DiwaliLayer level={level} date={date} />
+          </Suspense>
+        )}
+        {(season === 'newyear-eve' || season === 'newyear') && (
+          <Suspense fallback={null}>
+            <NewYearLayer season={season} level={level} date={date} />
+          </Suspense>
+        )}
+        {season?.startsWith('xmas') && (
+          <Suspense fallback={null}>
+            <WinterLayer season={season} level={level} date={date} />
+          </Suspense>
+        )}
 
         <main className="shell__main" id="main" tabIndex={-1}>
           <PageTransition routeKey={pathname}>

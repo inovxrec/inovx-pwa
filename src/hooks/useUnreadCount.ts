@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../store/authStore';
 import { supabase, isConfigured } from '../lib/supabase';
+import { onRefresh } from '../lib/refresh';
 
 /**
  * The badge on the notifications destination.
@@ -14,6 +15,9 @@ export function useUnreadCount(): number {
   const [count, setCount] = useState(0);
 
   const userId = session?.userId;
+
+  const [tick, setTick] = useState(0);
+  useEffect(() => onRefresh(() => setTick((value) => value + 1)), []);
 
   useEffect(() => {
     if (!isConfigured || !userId) return;
@@ -31,7 +35,7 @@ export function useUnreadCount(): number {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, tick]);
 
   return count;
 }

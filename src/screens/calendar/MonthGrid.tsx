@@ -13,7 +13,7 @@ export interface MonthGridProps {
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const MONTHS = [
+export const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
@@ -21,12 +21,12 @@ const MONTHS = [
 /** §9.9 — up to three chips per cell, then "+n more". */
 const CELL_LIMIT = 3;
 
-function key(date: Date): string {
+export function key(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 /** The six-week window a month grid draws, Monday first. */
-function monthCells(year: number, month: number): Date[] {
+export function monthCells(year: number, month: number): Date[] {
   const first = new Date(year, month, 1);
   // getDay() is Sunday-first; shift it so Monday is column one.
   const lead = (first.getDay() + 6) % 7;

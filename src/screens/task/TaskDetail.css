@@ -74,7 +74,7 @@
   padding: var(--s-3);
   border-radius: var(--r-sm);
   background: var(--flame-soft);
-  color: var(--st-blocked);
+  color: var(--st-blocked-text);
 }
 
 .task__meta {
@@ -129,7 +129,7 @@
   color: var(--on-paper-mute);
 }
 
-.task__due--late { color: var(--st-blocked); font-weight: 600; }
+.task__due--late { color: var(--st-blocked-text); font-weight: 600; }
 .task__priority { text-transform: capitalize; }
 
 .task__labels {

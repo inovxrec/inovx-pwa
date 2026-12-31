@@ -71,7 +71,7 @@
 }
 
 .task-card__due { color: var(--on-paper-mute); }
-.task-card__due--late { color: var(--st-blocked); font-weight: 700; }
+.task-card__due--late { color: var(--st-blocked-text); font-weight: 700; }
 
 .task-card__people { margin-left: auto; }
 
